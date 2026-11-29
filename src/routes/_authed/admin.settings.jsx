@@ -52,6 +52,17 @@ const FIELDS = [
   { name: "social_youtube", label: "YouTube URL", type: "text" },
 ];
 
+// The maintenance page's wording — shown exactly as typed, with a simple
+// default used until the admin writes their own.
+const MAINTENANCE_FIELDS = [
+  { name: "maintenance_heading", label: "Maintenance page heading", placeholder: "We'll Be Back Soon" },
+  {
+    name: "maintenance_message",
+    label: "Maintenance page message",
+    placeholder: "We're improving our website to serve you better. Please check back soon.",
+  },
+];
+
 export default function AdminSettingsPage() {
   const [recordId, setRecordId] = useState(null);
   const [values, setValues] = useState({});
@@ -81,8 +92,11 @@ export default function AdminSettingsPage() {
     event.preventDefault();
     setSaving(true);
     try {
-      const payload = {};
-      FIELDS.forEach((field) => {
+      const payload = {
+        maintenance_mode: Boolean(values.maintenance_mode),
+        maintenance_return_at: values.maintenance_return_at || "",
+      };
+      [...FIELDS, ...MAINTENANCE_FIELDS].forEach((field) => {
         payload[field.name] =
           field.type === "checkbox" ? Boolean(values[field.name]) : values[field.name] || "";
       });
@@ -120,6 +134,81 @@ export default function AdminSettingsPage() {
           Save changes
         </button>
       </AdminHeader>
+
+      <Panel className="p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-[13px] font-semibold text-foreground">Maintenance mode</p>
+            <p className="mt-1 max-w-2xl text-[12px] leading-relaxed text-muted-foreground">
+              When on, every public page shows your maintenance page and answers with a 503 status.
+              The dashboard and the admin login stay available to you.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={Boolean(values.maintenance_mode)}
+            aria-label="Maintenance mode"
+            onClick={() =>
+              setValues((prev) => ({ ...prev, maintenance_mode: !prev.maintenance_mode }))
+            }
+            className={`inline-flex h-9 min-w-[92px] items-center justify-center rounded-sm px-4 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+              values.maintenance_mode
+                ? "bg-destructive text-white hover:bg-destructive/90"
+                : "border border-border text-foreground hover:border-primary hover:text-primary"
+            }`}
+          >
+            {values.maintenance_mode ? "On" : "Off"}
+          </button>
+        </div>
+
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          {MAINTENANCE_FIELDS.map((field) => (
+            <div
+              key={field.name}
+              className={field.name === "maintenance_message" ? "sm:col-span-2" : ""}
+            >
+              <label className={adminLabel} htmlFor={`settings-${field.name}`}>
+                {field.label}
+              </label>
+              {field.name === "maintenance_message" ? (
+                <textarea
+                  id={`settings-${field.name}`}
+                  value={values[field.name] || ""}
+                  onChange={update(field.name)}
+                  placeholder={field.placeholder}
+                  className={adminTextarea}
+                  rows={3}
+                />
+              ) : (
+                <input
+                  id={`settings-${field.name}`}
+                  value={values[field.name] || ""}
+                  onChange={update(field.name)}
+                  placeholder={field.placeholder}
+                  className={adminInput}
+                />
+              )}
+            </div>
+          ))}
+          <div>
+            <label className={adminLabel} htmlFor="settings-maintenance_return_at">
+              Expected return (optional)
+            </label>
+            <input
+              id="settings-maintenance_return_at"
+              type="datetime-local"
+              value={values.maintenance_return_at || ""}
+              onChange={update("maintenance_return_at")}
+              className={adminInput}
+            />
+          </div>
+        </div>
+        <p className="mt-4 text-[12px] leading-relaxed text-muted-foreground">
+          Leave the heading and message blank to show the default wording. The contact email on the
+          page comes from your public email above.
+        </p>
+      </Panel>
 
       <Panel className="p-5">
         <div className="grid gap-5 sm:grid-cols-2">

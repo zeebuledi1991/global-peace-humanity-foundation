@@ -113,6 +113,22 @@
     "social_youtube": {
       "type": "string",
       "title": "YouTube URL"
+    },
+    "maintenance_mode": {
+      "type": "boolean",
+      "title": "Maintenance mode"
+    },
+    "maintenance_heading": {
+      "type": "string",
+      "title": "Maintenance page heading"
+    },
+    "maintenance_message": {
+      "type": "string",
+      "title": "Maintenance page message"
+    },
+    "maintenance_return_at": {
+      "type": "string",
+      "title": "Expected return date and time"
     }
   },
   "required": [],
