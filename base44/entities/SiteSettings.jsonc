@@ -90,6 +90,10 @@
       "type": "string",
       "title": "Map location query"
     },
+    "show_board": {
+      "type": "boolean",
+      "title": "Show Board of Directors"
+    },
     "social_facebook": {
       "type": "string",
       "title": "Facebook URL"

@@ -26,7 +26,8 @@ const MORE = [
   { label: "FAQ", to: "/faq" },
 ];
 
-export default function SiteHeader() {
+export default function SiteHeader({ showBoard = false }) {
+  const moreLinks = showBoard ? MORE : MORE.filter((item) => item.to !== "/board");
   const { user } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -110,7 +111,7 @@ export default function SiteHeader() {
                 <SheetTitle className="font-heading text-2xl font-normal">Menu</SheetTitle>
               </SheetHeader>
               <nav className="mt-6 flex flex-col" aria-label="Mobile navigation">
-                {[...NAV, ...MORE].map((item) => (
+                {[...NAV, ...moreLinks].map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}

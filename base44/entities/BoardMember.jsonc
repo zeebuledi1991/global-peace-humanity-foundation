@@ -18,6 +18,18 @@
       "type": "string",
       "title": "Photo URL"
     },
+    "placeholder_gender": {
+      "type": "string",
+      "title": "Placeholder silhouette",
+      "enum": [
+        "male",
+        "female"
+      ],
+      "enumColors": [
+        "blue",
+        "pink"
+      ]
+    },
     "display_order": {
       "type": "number",
       "title": "Display order"

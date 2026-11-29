@@ -25,6 +25,17 @@ export default function AdminTeamPage() {
       type: "image",
       hint: "Upload a portrait photo. Leave empty to show the member's initials.",
     },
+    {
+      name: "placeholder_gender",
+      label: "Placeholder silhouette",
+      type: "select",
+      default: "male",
+      options: [
+        { value: "male", label: "Male" },
+        { value: "female", label: "Female" },
+      ],
+      hint: "Shown on the card only until a photo is uploaded.",
+    },
     { name: "display_order", label: "Display order", type: "number", default: 10 },
     { name: "is_published", label: "Published on the website", type: "checkbox", default: true },
   ];

@@ -28,6 +28,12 @@ const FIELDS = [
   { name: "website_url", label: "Website address", type: "text" },
   { name: "office_hours", label: "Office hours", type: "text" },
   { name: "map_query", label: "Map location query", type: "text" },
+  {
+    name: "show_board",
+    label: "Show Board of Directors",
+    type: "checkbox",
+    hint: "When off, the Board page, its menu link and the homepage directors section are hidden.",
+  },
   { name: "bank_details", label: "Bank transfer instructions", type: "textarea" },
   { name: "registration_note", label: "Registration note", type: "textarea" },
   { name: "registration_number", label: "Registration number", type: "text" },
@@ -76,7 +82,8 @@ export default function AdminSettingsPage() {
     try {
       const payload = {};
       FIELDS.forEach((field) => {
-        payload[field.name] = values[field.name] || "";
+        payload[field.name] =
+          field.type === "checkbox" ? Boolean(values[field.name]) : values[field.name] || "";
       });
       if (recordId) {
         await base44.entities.SiteSettings.update(recordId, payload);
@@ -115,29 +122,54 @@ export default function AdminSettingsPage() {
 
       <Panel className="p-5">
         <div className="grid gap-5 sm:grid-cols-2">
-          {FIELDS.map((field) => (
-            <div key={field.name} className={field.type === "textarea" ? "sm:col-span-2" : ""}>
-              <label className={adminLabel} htmlFor={`settings-${field.name}`}>
-                {field.label}
-              </label>
-              {field.type === "textarea" ? (
-                <textarea
-                  id={`settings-${field.name}`}
-                  value={values[field.name] || ""}
-                  onChange={update(field.name)}
-                  className={adminTextarea}
-                  rows={3}
-                />
-              ) : (
+          {FIELDS.map((field) =>
+            field.type === "checkbox" ? (
+              <label
+                key={field.name}
+                className="flex cursor-pointer items-start gap-3 rounded-sm border border-border px-3 py-2.5"
+              >
                 <input
                   id={`settings-${field.name}`}
-                  value={values[field.name] || ""}
-                  onChange={update(field.name)}
-                  className={adminInput}
+                  type="checkbox"
+                  checked={Boolean(values[field.name])}
+                  onChange={(event) =>
+                    setValues((prev) => ({ ...prev, [field.name]: event.target.checked }))
+                  }
+                  className="mt-0.5 h-4 w-4 accent-[#174D38]"
                 />
-              )}
-            </div>
-          ))}
+                <span>
+                  <span className="block text-[13px] font-medium text-foreground">{field.label}</span>
+                  {field.hint && (
+                    <span className="mt-0.5 block text-[11px] leading-relaxed text-muted-foreground">
+                      {field.hint}
+                    </span>
+                  )}
+                </span>
+              </label>
+            ) : (
+              <div key={field.name} className={field.type === "textarea" ? "sm:col-span-2" : ""}>
+                <label className={adminLabel} htmlFor={`settings-${field.name}`}>
+                  {field.label}
+                </label>
+                {field.type === "textarea" ? (
+                  <textarea
+                    id={`settings-${field.name}`}
+                    value={values[field.name] || ""}
+                    onChange={update(field.name)}
+                    className={adminTextarea}
+                    rows={3}
+                  />
+                ) : (
+                  <input
+                    id={`settings-${field.name}`}
+                    value={values[field.name] || ""}
+                    onChange={update(field.name)}
+                    className={adminInput}
+                  />
+                )}
+              </div>
+            )
+          )}
         </div>
         <p className="mt-5 text-[12px] leading-relaxed text-muted-foreground">
           Leave a field blank to keep the placeholder wording on the public site. Never publish

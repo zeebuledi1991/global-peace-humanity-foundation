@@ -1,14 +1,15 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import PageHero from "@/components/site/PageHero";
 import SectionHeading from "@/components/site/SectionHeading";
-import PersonCard from "@/components/site/PersonCard";
+import BoardMemberCard from "@/components/site/BoardMemberCard";
 import CTABand from "@/components/site/CTABand";
 import { getBoardMembers, getSiteSettings } from "@/lib/content-fns";
 
 export const Route = createFileRoute("/_site/board")({
   loader: async () => {
     const [members, settings] = await Promise.all([getBoardMembers(), getSiteSettings()]);
+    if (settings?.show_board !== true) throw notFound();
     return { members: members || [], settings: settings || {} };
   },
   head: () => ({
@@ -44,9 +45,9 @@ function BoardPage() {
           />
 
           {members.length > 0 ? (
-            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {members.map((person) => (
-                <PersonCard key={person.id} person={person} />
+            <div className="mt-14 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+              {members.map((person, index) => (
+                <BoardMemberCard key={person.id} person={person} index={index} />
               ))}
             </div>
           ) : (
@@ -55,12 +56,15 @@ function BoardPage() {
             </p>
           )}
 
-          <div className="mt-14 grid gap-8 rounded-sm border border-border bg-mist p-8 sm:grid-cols-2">
+          <div className="mt-16 grid gap-8 rounded-sm border border-border bg-mist p-8 sm:grid-cols-2">
             <div>
               <h2 className="text-[20px]">Contact the board</h2>
               <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
                 Correspondence for the board or management team can be sent to{" "}
-                <a className="font-medium text-primary hover:underline" href={`mailto:${settings.email || "support@gphf.pk"}`}>
+                <a
+                  className="font-medium text-primary hover:underline"
+                  href={`mailto:${settings.email || "support@gphf.pk"}`}
+                >
                   {settings.email || "support@gphf.pk"}
                 </a>
                 .

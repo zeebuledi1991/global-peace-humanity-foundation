@@ -10,16 +10,27 @@ import CampaignSection from "@/components/home/CampaignSection";
 import StoriesSection from "@/components/home/StoriesSection";
 import InvolvementSection from "@/components/home/InvolvementSection";
 import NewsletterSection from "@/components/home/NewsletterSection";
-import { getCampaigns, getNewsPosts, getPrograms, getProjects, getPublicStats } from "@/lib/content-fns";
+import BoardSection from "@/components/home/BoardSection";
+import {
+  getBoardMembers,
+  getCampaigns,
+  getNewsPosts,
+  getPrograms,
+  getProjects,
+  getPublicStats,
+  getSiteSettings,
+} from "@/lib/content-fns";
 
 export const Route = createFileRoute("/_site/")({
   loader: async () => {
-    const [programs, projects, stories, campaigns, stats] = await Promise.all([
+    const [programs, projects, stories, campaigns, stats, members, settings] = await Promise.all([
       getPrograms(),
       getProjects(),
       getNewsPosts(),
       getCampaigns(),
       getPublicStats(),
+      getBoardMembers(),
+      getSiteSettings(),
     ]);
     return {
       programs: (programs || []).slice(0, 9),
@@ -27,6 +38,7 @@ export const Route = createFileRoute("/_site/")({
       stories: (stories || []).slice(0, 3),
       campaign: (campaigns || []).find((item) => item.is_featured) || (campaigns || [])[0] || null,
       stats: stats || {},
+      board: settings?.show_board === true ? (members || []).slice(0, 9) : [],
     };
   },
   head: () => ({
@@ -49,7 +61,7 @@ export const Route = createFileRoute("/_site/")({
 });
 
 function HomePage() {
-  const { programs, projects, stories, campaign, stats } = Route.useLoaderData();
+  const { programs, projects, stories, campaign, stats, board } = Route.useLoaderData();
 
   return (
     <>
@@ -62,6 +74,7 @@ function HomePage() {
       <WhySupportSection />
       <CampaignSection campaign={campaign} />
       {stories.length > 0 && <StoriesSection stories={stories} />}
+      {board.length > 0 && <BoardSection members={board} />}
       <InvolvementSection />
       <NewsletterSection />
     </>
