@@ -36,9 +36,6 @@ export const Route = createFileRoute("/_site/donate")({
   component: DonatePage,
 });
 
-const PENDING_DETAIL =
-  "Details being finalised — write to support@gphf.pk and our team will complete your gift today.";
-
 function DonatePage() {
   const { campaigns, projects, programs, settings, methods } = Route.useLoaderData();
   const search = Route.useSearch();
@@ -55,37 +52,32 @@ function DonatePage() {
       .filter(Boolean)
       .join(" · ");
 
-  const paymentOptions = [
-    {
-      key: "bank",
+  // Only methods the administrator has added and enabled are listed here.
+  const enabledMethods = [
+    ...accountsOf("bank").map((account) => ({
+      key: account.id,
       icon: Building2,
-      title: "Bank transfer",
-      ready: accountsOf("bank").length > 0,
-      detail: accountsOf("bank").length ? accountsOf("bank").map(describe).join(" | ") : PENDING_DETAIL,
-    },
-    {
-      key: "jazzcash",
+      title: "Bank Transfer",
+      detail: describe(account),
+    })),
+    ...accountsOf("jazzcash").map((account) => ({
+      key: account.id,
       icon: Smartphone,
       title: "JazzCash",
-      ready: accountsOf("jazzcash").length > 0,
-      detail: accountsOf("jazzcash").length ? accountsOf("jazzcash").map(describe).join(" | ") : PENDING_DETAIL,
-    },
-    {
-      key: "easypaisa",
+      detail: describe(account),
+    })),
+    ...accountsOf("easypaisa").map((account) => ({
+      key: account.id,
       icon: Smartphone,
       title: "Easypaisa",
-      ready: accountsOf("easypaisa").length > 0,
-      detail: accountsOf("easypaisa").length ? accountsOf("easypaisa").map(describe).join(" | ") : PENDING_DETAIL,
-    },
-    {
-      key: "card",
+      detail: describe(account),
+    })),
+    ...gatewayList.map((gateway) => ({
+      key: gateway.id,
       icon: CreditCard,
-      title: "Debit / credit card",
-      ready: gatewayList.length > 0,
-      detail: gatewayList.length
-        ? `${gatewayList.map((gateway) => gateway.name).join(", ")} — secure hosted checkout. Card details are never entered on this site.`
-        : PENDING_DETAIL,
-    },
+      title: "Debit / Credit Card",
+      detail: `Secure checkout · Accepts ${gateway.currencies.join(", ")}`,
+    })),
   ];
 
   return (
@@ -116,15 +108,14 @@ function DonatePage() {
             <div className="rounded-sm border border-border bg-white p-6">
               <h2 className="text-[17px] font-semibold text-foreground">Payment methods</h2>
               <ul className="mt-4 space-y-4">
-                {paymentOptions.map((option) => (
+                {enabledMethods.map((option) => (
                   <li key={option.key} className="flex gap-3">
-                    <option.icon
-                      className={`mt-0.5 h-4 w-4 shrink-0 ${option.ready ? "text-primary" : "text-muted-foreground"}`}
-                      aria-hidden="true"
-                    />
+                    <option.icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                     <div>
                       <p className="text-[14px] font-medium text-foreground">{option.title}</p>
-                      <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">{option.detail}</p>
+                      {option.detail && (
+                        <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">{option.detail}</p>
+                      )}
                     </div>
                   </li>
                 ))}
@@ -140,12 +131,9 @@ function DonatePage() {
                 </li>
               </ul>
               <p className="mt-4 border-t border-border pt-4 text-[12px] leading-relaxed text-muted-foreground">
-                Payment details are managed by the foundation's finance team. If a method shows
-                &ldquo;details being finalised&rdquo;, write to{" "}
-                <a className="font-medium text-primary hover:underline" href="mailto:support@gphf.pk">
-                  support@gphf.pk
-                </a>{" "}
-                and we will complete your gift directly.
+                Payment details are managed by the foundation's finance team.{" "}
+                {enabledMethods.length === 0 &&
+                  "We're setting up secure payment options — please check back soon, or contact us and our team will gladly help you complete your gift."}
               </p>
             </div>
 

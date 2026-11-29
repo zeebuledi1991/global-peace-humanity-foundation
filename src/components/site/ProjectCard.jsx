@@ -27,7 +27,7 @@ export default function ProjectCard({ project }) {
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-sm border border-border bg-card transition-all duration-300 hover:shadow-[0_22px_50px_-30px_rgba(23,52,81,0.45)]">
-      <div className="relative aspect-[16/10] overflow-hidden">
+      <div className="relative aspect-[16/10] overflow-hidden bg-sage">
         <Image
           src={project.image_url}
           alt={project.image_alt || project.title}

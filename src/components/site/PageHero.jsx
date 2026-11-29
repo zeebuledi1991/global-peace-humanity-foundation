@@ -18,7 +18,7 @@ export default function PageHero({ eyebrow, title, description, image, imageAlt,
           {children && <div className="mt-8">{children}</div>}
         </div>
         {image && (
-          <div className="relative aspect-[16/10] overflow-hidden rounded-sm lg:aspect-[4/3]">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-sm bg-sage lg:aspect-[4/3]">
             <Image src={image} alt={imageAlt || title} className="h-full w-full" />
           </div>
         )}

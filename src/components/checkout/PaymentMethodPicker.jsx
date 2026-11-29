@@ -1,10 +1,10 @@
 import { Building2, CreditCard, Smartphone } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const PENDING_NOTE =
-  "Details being finalised — write to support@gphf.pk and our team will complete your gift today.";
-
 const WALLET_LABELS = { jazzcash: "JazzCash", easypaisa: "Easypaisa" };
+
+const EMPTY_MESSAGE =
+  "We're setting up secure payment options for you. Please check back soon — or contact us and our team will gladly help you complete your gift.";
 
 function accountLine(account) {
   return [
@@ -16,30 +16,24 @@ function accountLine(account) {
     .join(" · ");
 }
 
-function Option({ selected, disabled, onSelect, icon: Icon, title, description, note }) {
+function Option({ selected, onSelect, icon: Icon, title, description, note }) {
   return (
     <label
       className={cn(
-        "flex items-start gap-3 rounded-sm border p-4 transition-colors",
-        disabled
-          ? "cursor-default border-dashed border-border bg-secondary/30"
-          : cn("cursor-pointer", selected ? "border-primary bg-primary/5" : "border-border hover:border-primary/50")
+        "flex cursor-pointer items-start gap-3 rounded-sm border p-4 transition-colors",
+        selected ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
       )}
     >
       <input
         type="radio"
         name="payment-method"
         checked={selected}
-        disabled={disabled}
         onChange={onSelect}
         className="mt-1 h-4 w-4 accent-[#174D38]"
       />
       <div className="min-w-0">
         <p className="flex items-center gap-2 text-[14px] font-semibold text-foreground">
-          <Icon
-            className={cn("h-3.5 w-3.5 shrink-0", disabled ? "text-muted-foreground" : "text-primary")}
-            aria-hidden="true"
-          />
+          <Icon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
           {title}
         </p>
         {description && (
@@ -51,15 +45,20 @@ function Option({ selected, disabled, onSelect, icon: Icon, title, description, 
   );
 }
 
-// Bank accounts and mobile wallets are configured by the administrator, so each
-// method appears here as soon as its details exist — and shows what to do until then.
+// Only methods the administrator has added and switched on reach the browser, so
+// everything rendered here is selectable. A method that is off is never shown at
+// all — and when nothing is enabled the visitor sees one friendly message.
 export default function PaymentMethodPicker({ gateways = [], banks = [], value, onChange, monthly }) {
-  const accountsOf = (type) => banks.filter((account) => (account.method_type || "bank") === type);
-  const bankAccounts = accountsOf("bank");
-  const jazzcash = accountsOf("jazzcash");
-  const easypaisa = accountsOf("easypaisa");
+  const bankAccounts = banks.filter((account) => (account.method_type || "bank") === "bank");
+  const wallets = banks.filter((account) => ["jazzcash", "easypaisa"].includes(account.method_type));
 
-  const wallets = [...jazzcash, ...easypaisa];
+  if (bankAccounts.length + wallets.length + gateways.length === 0) {
+    return (
+      <p className="rounded-sm border border-border bg-mist p-4 text-[13px] leading-relaxed text-muted-foreground">
+        {EMPTY_MESSAGE}
+      </p>
+    );
+  }
 
   return (
     <div className="space-y-2">
@@ -69,14 +68,11 @@ export default function PaymentMethodPicker({ gateways = [], banks = [], value, 
           selected={value === `bank:${account.id}`}
           onSelect={() => onChange(`bank:${account.id}`)}
           icon={Building2}
-          title={account.bank_name || "Bank transfer"}
+          title="Bank Transfer"
           description={accountLine(account)}
           note="Transfer, then submit your reference — our finance team verifies every transfer before a receipt is issued."
         />
       ))}
-      {bankAccounts.length === 0 && (
-        <Option disabled icon={Building2} title="Bank transfer" note={PENDING_NOTE} />
-      )}
 
       {wallets.map((account) => (
         <Option
@@ -84,16 +80,11 @@ export default function PaymentMethodPicker({ gateways = [], banks = [], value, 
           selected={value === `bank:${account.id}`}
           onSelect={() => onChange(`bank:${account.id}`)}
           icon={Smartphone}
-          title={WALLET_LABELS[account.method_type] || "Mobile wallet"}
+          title={WALLET_LABELS[account.method_type]}
           description={accountLine(account)}
           note="Send the amount to this wallet, then submit your transaction ID for verification."
         />
       ))}
-      {["jazzcash", "easypaisa"]
-        .filter((type) => accountsOf(type).length === 0)
-        .map((type) => (
-          <Option key={type} disabled icon={Smartphone} title={WALLET_LABELS[type]} note={PENDING_NOTE} />
-        ))}
 
       {gateways.map((gateway) => (
         <Option
@@ -101,8 +92,8 @@ export default function PaymentMethodPicker({ gateways = [], banks = [], value, 
           selected={value === gateway.id}
           onSelect={() => onChange(gateway.id)}
           icon={CreditCard}
-          title={gateway.name}
-          description={`${gateway.methods.join(" · ")} · Accepts ${gateway.currencies.join(", ")}`}
+          title="Debit / Credit Card"
+          description={`Secure checkout · Accepts ${gateway.currencies.join(", ")}`}
           note={
             monthly && !gateway.supportsRecurring
               ? "Recurring gifts are not enabled for this provider — your gift will be recorded as one-time."
@@ -110,14 +101,6 @@ export default function PaymentMethodPicker({ gateways = [], banks = [], value, 
           }
         />
       ))}
-      {gateways.length === 0 && (
-        <Option
-          disabled
-          icon={CreditCard}
-          title="Debit / credit card (hosted checkout)"
-          note={PENDING_NOTE}
-        />
-      )}
     </div>
   );
 }

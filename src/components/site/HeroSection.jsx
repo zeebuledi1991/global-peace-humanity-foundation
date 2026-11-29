@@ -97,7 +97,7 @@ export default function HeroSection() {
           transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1], delay: 0.1 }}
           className="relative"
         >
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm shadow-[0_28px_70px_-30px_rgba(23,52,81,0.45)] sm:aspect-[16/11] lg:aspect-[5/6]">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm bg-sage shadow-[0_28px_70px_-30px_rgba(23,52,81,0.45)] sm:aspect-[16/11] lg:aspect-[5/6]">
             <Image
               src={HERO_IMAGE}
               alt="Volunteers in green vests handing food parcels to families in a rural village at sunrise"

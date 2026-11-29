@@ -10,7 +10,7 @@ export default function ProgramCard({ program }) {
       params={{ slug: program.slug }}
       className="group flex h-full flex-col overflow-hidden rounded-sm border border-border bg-card transition-all duration-300 hover:border-primary/30 hover:shadow-[0_22px_50px_-30px_rgba(23,52,81,0.45)]"
     >
-      <div className="relative aspect-[4/3] overflow-hidden">
+      <div className="relative aspect-[4/3] overflow-hidden bg-sage">
         <Image
           src={program.image_url}
           alt={program.image_alt || program.title}

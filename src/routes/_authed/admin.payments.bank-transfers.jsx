@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import BankAccountDialog from "@/components/admin/payments/BankAccountDialog";
 import TransferReviewDialog from "@/components/admin/payments/TransferReviewDialog";
 import { DataTable, LoadingBlock, Panel, StatusBadge, adminButton, adminGhostButton } from "@/components/admin/adminUi";
@@ -63,6 +64,19 @@ function BankTransfersPage() {
     }
   };
 
+  const toggleAccount = async (row, next) => {
+    setBusy(true);
+    try {
+      await save({ data: { ...row, is_active: next } });
+      toast.success(next ? "Method enabled on the donation checkout" : "Method hidden from visitors");
+      await refresh();
+    } catch (error) {
+      toast.error(error?.message || "Could not update this method");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const decideTransfer = async ({ approve, notes }) => {
     setBusy(true);
     try {
@@ -117,8 +131,18 @@ function BankTransfersPage() {
             { key: "swift_code", header: "SWIFT", render: (row) => row.swift_code || "—" },
             {
               key: "is_active",
-              header: "Status",
-              render: (row) => <StatusBadge status={row.is_active ? "active" : "draft"} />,
+              header: "Shown on checkout",
+              render: (row) => (
+                <div className="flex items-center gap-2">
+                  <Switch
+                    checked={Boolean(row.is_active)}
+                    disabled={busy}
+                    onCheckedChange={(next) => toggleAccount(row, next)}
+                    aria-label={`Show ${row.bank_name} on the donation checkout`}
+                  />
+                  <StatusBadge status={row.is_active ? "active" : "draft"} />
+                </div>
+              ),
             },
             {
               key: "actions",
