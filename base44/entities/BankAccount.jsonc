@@ -2,6 +2,20 @@
   "name": "BankAccount",
   "type": "object",
   "properties": {
+    "method_type": {
+      "type": "string",
+      "title": "Payment method type",
+      "enum": [
+        "bank",
+        "jazzcash",
+        "easypaisa"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "yellow"
+      ]
+    },
     "bank_name": {
       "type": "string",
       "title": "Bank name"

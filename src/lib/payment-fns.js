@@ -691,6 +691,7 @@ export const getCheckoutMethods = createServerFn({ method: "GET" }).handler(asyn
     .map((account) => ({
       id: account.id,
       kind: "bank",
+      method_type: account.method_type || "bank",
       currency: account.currency || "PKR",
       bank_name: account.bank_name,
       account_title: account.account_title,

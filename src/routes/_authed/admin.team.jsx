@@ -19,7 +19,12 @@ export default function AdminTeamPage() {
     { name: "name", label: "Full name", type: "text" },
     { name: "role", label: "Role / position", type: "text" },
     { name: "bio", label: "Short biography", type: "textarea" },
-    { name: "photo_url", label: "Photo URL", type: "text", hint: "Leave blank to show initials." },
+    {
+      name: "photo_url",
+      label: "Photo",
+      type: "image",
+      hint: "Upload a portrait photo. Leave empty to show the member's initials.",
+    },
     { name: "display_order", label: "Display order", type: "number", default: 10 },
     { name: "is_published", label: "Published on the website", type: "checkbox", default: true },
   ];

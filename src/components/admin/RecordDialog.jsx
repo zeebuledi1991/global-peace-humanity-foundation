@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import ImageField from "@/components/admin/ImageField";
 import { adminButton, adminGhostButton, adminInput, adminLabel, adminTextarea } from "@/components/admin/adminUi";
 
 function slugify(value) {
@@ -105,7 +106,9 @@ export default function RecordDialog({ open, onOpenChange, entity, fields, recor
                   <label className={adminLabel} htmlFor={`field-${field.name}`}>
                     {field.label}
                   </label>
-                  {field.type === "textarea" || field.type === "lines" ? (
+                  {field.type === "image" ? (
+                    <ImageField value={values[field.name] ?? ""} onChange={(url) => setValue(field.name, url)} hint={field.hint} />
+                  ) : field.type === "textarea" || field.type === "lines" ? (
                     <textarea
                       id={`field-${field.name}`}
                       value={values[field.name] ?? ""}

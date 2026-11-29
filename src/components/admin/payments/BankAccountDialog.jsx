@@ -9,7 +9,10 @@ import {
 } from "@/components/ui/dialog";
 import { adminButton, adminGhostButton, adminInput, adminLabel, adminTextarea } from "@/components/admin/adminUi";
 
+const WALLET_LABEL = { jazzcash: "JazzCash", easypaisa: "Easypaisa" };
+
 const EMPTY = {
+  method_type: "bank",
   bank_name: "",
   account_title: "",
   account_number: "",
@@ -38,13 +41,44 @@ export default function BankAccountDialog({ account, open, busy, onClose, onSave
       [field]: field === "is_active" ? event.target.checked : event.target.value,
     }));
 
+  const isWallet = values.method_type === "jazzcash" || values.method_type === "easypaisa";
+
+  const setMethodType = (event) => {
+    const next = event.target.value;
+    setValues((prev) => ({
+      ...prev,
+      method_type: next,
+      bank_name: WALLET_LABEL[next] || (WALLET_LABEL[prev.method_type] ? "" : prev.bank_name),
+      iban: WALLET_LABEL[next] ? "" : prev.iban,
+      swift_code: WALLET_LABEL[next] ? "" : prev.swift_code,
+      branch_name: WALLET_LABEL[next] ? "" : prev.branch_name,
+      branch_code: WALLET_LABEL[next] ? "" : prev.branch_code,
+      bank_address: WALLET_LABEL[next] ? "" : prev.bank_address,
+    }));
+  };
+
+  const accountFields = isWallet
+    ? [
+        ["account_title", "Account title *"],
+        ["account_number", "Wallet mobile number *"],
+      ]
+    : [
+        ["bank_name", "Bank name *"],
+        ["account_title", "Account title *"],
+        ["account_number", "Account number"],
+        ["iban", "IBAN"],
+        ["swift_code", "SWIFT / BIC code"],
+        ["branch_name", "Branch name"],
+        ["branch_code", "Branch code"],
+      ];
+
   return (
     <Dialog open={open} onOpenChange={(next) => (!next ? onClose() : null)}>
       <DialogContent className="max-h-[88vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{account ? "Edit bank account" : "Add bank account"}</DialogTitle>
+          <DialogTitle>{account ? "Edit payment method" : "Add payment method"}</DialogTitle>
           <DialogDescription>
-            Active accounts appear immediately on the public donation checkout with these details.
+            Active methods appear immediately on the public donation checkout with these details.
           </DialogDescription>
         </DialogHeader>
 
@@ -55,15 +89,28 @@ export default function BankAccountDialog({ account, open, busy, onClose, onSave
           }}
           className="grid gap-4 sm:grid-cols-2"
         >
-          {[
-            ["bank_name", "Bank name *"],
-            ["account_title", "Account title *"],
-            ["account_number", "Account number"],
-            ["iban", "IBAN"],
-            ["swift_code", "SWIFT / BIC code"],
-            ["branch_name", "Branch name"],
-            ["branch_code", "Branch code"],
-          ].map(([field, label]) => (
+          <div className="sm:col-span-2">
+            <label className={adminLabel} htmlFor="bank-method-type">
+              Payment method type
+            </label>
+            <select
+              id="bank-method-type"
+              value={values.method_type || "bank"}
+              onChange={setMethodType}
+              className={adminInput}
+            >
+              <option value="bank">Bank account</option>
+              <option value="jazzcash">JazzCash mobile wallet</option>
+              <option value="easypaisa">Easypaisa mobile wallet</option>
+            </select>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              {isWallet
+                ? "Donors send the amount to this wallet and submit the transaction ID, which our finance team verifies before a receipt is issued."
+                : "Donors transfer to this account and submit the transfer reference, which our finance team verifies before a receipt is issued."}
+            </p>
+          </div>
+
+          {accountFields.map(([field, label]) => (
             <div key={field}>
               <label className={adminLabel} htmlFor={`bank-${field}`}>
                 {label}
@@ -102,17 +149,19 @@ export default function BankAccountDialog({ account, open, busy, onClose, onSave
             />
           </div>
 
-          <div className="sm:col-span-2">
-            <label className={adminLabel} htmlFor="bank-address">
-              Bank address
-            </label>
-            <input
-              id="bank-address"
-              value={values.bank_address || ""}
-              onChange={update("bank_address")}
-              className={adminInput}
-            />
-          </div>
+          {!isWallet && (
+            <div className="sm:col-span-2">
+              <label className={adminLabel} htmlFor="bank-address">
+                Bank address
+              </label>
+              <input
+                id="bank-address"
+                value={values.bank_address || ""}
+                onChange={update("bank_address")}
+                className={adminInput}
+              />
+            </div>
+          )}
 
           <div className="sm:col-span-2">
             <label className={adminLabel} htmlFor="bank-instructions">

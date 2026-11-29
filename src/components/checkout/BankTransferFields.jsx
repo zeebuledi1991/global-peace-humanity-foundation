@@ -7,6 +7,7 @@ export default function BankTransferFields({ banks, value, onChange, error }) {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const account = banks.find((bank) => bank.id === value.bank_account_id) || banks[0];
+  const isWallet = account?.method_type === "jazzcash" || account?.method_type === "easypaisa";
 
   const update = (field) => (event) => onChange({ [field]: event.target.value });
 
@@ -53,10 +54,10 @@ export default function BankTransferFields({ banks, value, onChange, error }) {
         <dl className="grid gap-1.5 rounded-sm border border-border bg-white p-4 text-[12.5px]">
           {[
             ["Account title", account.account_title],
-            ["Account number", account.account_number],
-            ["IBAN", account.iban],
-            ["SWIFT / BIC", account.swift_code],
-            ["Branch", account.branch_name],
+            [isWallet ? "Wallet number" : "Account number", account.account_number],
+            ["IBAN", isWallet ? "" : account.iban],
+            ["SWIFT / BIC", isWallet ? "" : account.swift_code],
+            ["Branch", isWallet ? "" : account.branch_name],
             ["Currency", account.currency],
           ]
             .filter(([, fieldValue]) => fieldValue)
@@ -76,13 +77,13 @@ export default function BankTransferFields({ banks, value, onChange, error }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className={labelClass} htmlFor="transfer-reference">
-            Your transfer reference *
+            {isWallet ? "Transaction ID (TID) *" : "Your transfer reference *"}
           </label>
           <input
             id="transfer-reference"
             value={value.transfer_reference || ""}
             onChange={update("transfer_reference")}
-            placeholder="Bank transaction / TT number"
+            placeholder={isWallet ? "Transaction ID from your wallet receipt" : "Bank transaction / TT number"}
             className={inputClass}
           />
           {error?.transfer_reference && (

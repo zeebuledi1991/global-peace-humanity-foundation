@@ -2,6 +2,10 @@ import { Building2, CreditCard } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function PaymentMethodPicker({ gateways = [], banks = [], value, onChange, monthly }) {
+  const hasWallet = banks.some(
+    (bank) => bank.method_type === "jazzcash" || bank.method_type === "easypaisa"
+  );
+
   return (
     <div className="space-y-2">
       {gateways.map((gateway) => {
@@ -57,11 +61,12 @@ export default function PaymentMethodPicker({ gateways = [], banks = [], value, 
           <div>
             <p className="flex items-center gap-2 text-[14px] font-semibold text-foreground">
               <Building2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              Bank transfer
+              {hasWallet ? "Bank transfer or mobile wallet" : "Bank transfer"}
             </p>
             <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-              Transfer directly to our {banks.length > 1 ? "accounts" : "account"} and submit your transfer
-              reference. Our finance team verifies every transfer before a receipt is issued.
+              {hasWallet
+                ? "Transfer to our bank account or send to our JazzCash / Easypaisa wallet, then submit your transfer reference or transaction ID. Our finance team verifies every payment before a receipt is issued."
+                : `Transfer directly to our ${banks.length > 1 ? "accounts" : "account"} and submit your transfer reference. Our finance team verifies every transfer before a receipt is issued.`}
             </p>
           </div>
         </label>
