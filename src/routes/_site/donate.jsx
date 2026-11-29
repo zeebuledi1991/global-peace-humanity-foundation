@@ -75,7 +75,7 @@ function DonatePage() {
     ...gatewayList.map((gateway) => ({
       key: gateway.id,
       icon: CreditCard,
-      title: "Debit / Credit Card",
+      title: gateway.provider === "meezan" ? "Meezan Bank" : "Debit / Credit Card",
       detail: `Secure checkout · Accepts ${gateway.currencies.join(", ")}`,
     })),
   ];

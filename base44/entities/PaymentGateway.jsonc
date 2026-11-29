@@ -9,13 +9,15 @@
         "safepay",
         "payfast",
         "bank_alfalah",
-        "ubl"
+        "ubl",
+        "meezan"
       ],
       "enumColors": [
         "green",
         "blue",
         "purple",
-        "yellow"
+        "yellow",
+        "pink"
       ]
     },
     "display_name": {

@@ -92,7 +92,7 @@ export default function PaymentMethodPicker({ gateways = [], banks = [], value, 
           selected={value === gateway.id}
           onSelect={() => onChange(gateway.id)}
           icon={CreditCard}
-          title="Debit / Credit Card"
+          title={gateway.provider === "meezan" ? "Meezan Bank" : "Debit / Credit Card"}
           description={`Secure checkout · Accepts ${gateway.currencies.join(", ")}`}
           note={
             monthly && !gateway.supportsRecurring

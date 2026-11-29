@@ -5,17 +5,17 @@
 @layer base {
   :root {
     --background: 120 14% 97%;
-    --foreground: 210 56% 20%;
+    --foreground: 0 0% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 210 56% 20%;
+    --card-foreground: 0 0% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 210 56% 20%;
     --primary: 157 54% 20%;
     --primary-foreground: 0 0% 100%;
     --secondary: 144 13% 92%;
-    --secondary-foreground: 210 56% 20%;
+    --secondary-foreground: 0 0% 10%;
     --muted: 144 13% 93%;
-    --muted-foreground: 210 15% 36%;
+    --muted-foreground: 210 8% 35%;
     --accent: 44 62% 52%;
     --accent-foreground: 210 56% 16%;
     --destructive: 0 62% 44%;
@@ -29,9 +29,9 @@
     --chart-4: 144 13% 60%;
     --chart-5: 210 30% 55%;
     --radius: 0.25rem;
-    --font-heading: "Playfair Display", ui-serif, Georgia, "Times New Roman", serif;
+    --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
     --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --font-display: "Playfair Display", ui-serif, Georgia, serif;
+    --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 210 56% 20%;
@@ -63,7 +63,7 @@
   h2,
   h3,
   h4 {
-    @apply font-heading font-normal tracking-tight text-foreground;
+    @apply font-heading font-bold tracking-tight text-foreground;
   }
 
   ::selection {

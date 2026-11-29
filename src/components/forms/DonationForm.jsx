@@ -11,11 +11,12 @@ import { formatCurrency } from "@/lib/format";
 
 const PKR_PRESETS = [500, 1000, 2500, 5000, 10000];
 
-// The donor picks one thing to support — never a campaign and a project together.
+// Programme-Specific gifts only: the donor picks one of the three, then one item
+// from that list — never a programme and a campaign and a project together.
 const SUPPORT_TARGETS = [
+  { value: "programme", label: "A Programme", note: "One of our nine programmes" },
   { value: "campaign", label: "A Campaign", note: "Give to one of our appeals" },
   { value: "project", label: "A Project", note: "Fund a specific project" },
-  { value: "general", label: "Where it is needed most", note: "Let us direct your gift" },
 ];
 
 const DONATION_TYPES = [
@@ -51,7 +52,9 @@ export default function DonationForm({
     DONATION_TYPES.some((entry) => entry.value === initialType) ? initialType : "general"
   );
   const [programId, setProgramId] = useState(initialProgram || "");
-  const [supportTarget, setSupportTarget] = useState(initialProject ? "project" : "");
+  const [supportTarget, setSupportTarget] = useState(
+    initialProgram ? "programme" : initialProject ? "project" : ""
+  );
   const [method, setMethod] = useState("");
   const [bank, setBank] = useState({
     bank_account_id: banks[0]?.id || "",
@@ -81,24 +84,29 @@ export default function DonationForm({
     : CURRENCIES;
   const monthlySupported = !gateway || gateway.supportsRecurring;
 
-  // Everything the donor must choose before the gift can be submitted.
+  // Everything the donor must choose before the gift can be submitted. Only a
+  // Programme-Specific gift needs a programme, campaign or project.
   const causeReady =
-    donationType === "programme"
-      ? Boolean(programId)
-      : supportTarget === "general" ||
-        (supportTarget === "campaign" && Boolean(values.campaign_id)) ||
-        (supportTarget === "project" && Boolean(values.project_id));
+    donationType !== "programme"
+      ? true
+      : supportTarget === "programme"
+        ? Boolean(programId)
+        : supportTarget === "campaign"
+          ? Boolean(values.campaign_id)
+          : supportTarget === "project"
+            ? Boolean(values.project_id)
+            : false;
   const canSubmit = Boolean(method) && Number(amount) > 0 && causeReady;
 
   const selectedCause =
-    donationType === "programme"
-      ? programs.find((program) => program.id === programId)?.title
-      : supportTarget === "campaign"
-        ? campaigns.find((campaign) => campaign.id === values.campaign_id)?.title
-        : supportTarget === "project"
-          ? projects.find((project) => project.id === values.project_id)?.title
-          : supportTarget === "general"
-            ? "Where it is needed most"
+    donationType !== "programme"
+      ? null
+      : supportTarget === "programme"
+        ? programs.find((program) => program.id === programId)?.title
+        : supportTarget === "campaign"
+          ? campaigns.find((campaign) => campaign.id === values.campaign_id)?.title
+          : supportTarget === "project"
+            ? projects.find((project) => project.id === values.project_id)?.title
             : null;
 
   const update = (field) => (event) => setValues((prev) => ({ ...prev, [field]: event.target.value }));
@@ -135,14 +143,16 @@ export default function DonationForm({
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.donor_email.trim()))
       nextErrors.donor_email = "Enter a valid email address.";
     if (!values.country) nextErrors.country = "Please select your country.";
-    if (donationType === "programme" && !programId)
-      nextErrors.program_id = "Choose the programme you would like to support.";
-    if (donationType !== "programme" && !supportTarget)
-      nextErrors.support_target = "Choose what you would like to support.";
-    if (supportTarget === "campaign" && !values.campaign_id)
-      nextErrors.campaign_id = "Choose a campaign.";
-    if (supportTarget === "project" && !values.project_id)
-      nextErrors.project_id = "Choose a project.";
+    if (donationType === "programme") {
+      if (!supportTarget)
+        nextErrors.support_target = "Choose a programme, a campaign or a project.";
+      if (supportTarget === "programme" && !programId)
+        nextErrors.program_id = "Choose the programme you would like to support.";
+      if (supportTarget === "campaign" && !values.campaign_id)
+        nextErrors.campaign_id = "Choose a campaign.";
+      if (supportTarget === "project" && !values.project_id)
+        nextErrors.project_id = "Choose a project.";
+    }
     if (isBank && bank.transfer_reference.trim().length < 2)
       nextErrors.transfer_reference = "Add the reference your bank shows for this transfer.";
     setErrors(nextErrors);
@@ -160,9 +170,11 @@ export default function DonationForm({
       is_anonymous: anonymous,
       dedication: values.dedication,
       donation_type: donationType,
-      program_id: programId,
-      campaign_id: supportTarget === "campaign" ? values.campaign_id : "",
-      project_id: supportTarget === "project" ? values.project_id : "",
+      program_id: donationType === "programme" && supportTarget === "programme" ? programId : "",
+      campaign_id:
+        donationType === "programme" && supportTarget === "campaign" ? values.campaign_id : "",
+      project_id:
+        donationType === "programme" && supportTarget === "project" ? values.project_id : "",
       website: values.website,
     };
 
@@ -384,28 +396,6 @@ export default function DonationForm({
       </div>
 
       {donationType === "programme" && (
-        <div className="mt-4">
-          <label className={labelClass} htmlFor="donor-programme">
-            Select a programme *
-          </label>
-          <select
-            id="donor-programme"
-            value={programId}
-            onChange={(event) => setProgramId(event.target.value)}
-            className={selectClass}
-          >
-            <option value="">— Select a programme —</option>
-            {programs.map((program) => (
-              <option key={program.id} value={program.id}>
-                {program.title}
-              </option>
-            ))}
-          </select>
-          {errors.program_id && <p className="mt-1 text-[12px] text-destructive">{errors.program_id}</p>}
-        </div>
-      )}
-
-      {donationType !== "programme" && (
         <div className="mt-6">
           <span className={labelClass}>What would you like to support?</span>
           <div className="grid gap-2 sm:grid-cols-3">
@@ -429,6 +419,30 @@ export default function DonationForm({
           </div>
           {errors.support_target && (
             <p className="mt-1 text-[12px] text-destructive">{errors.support_target}</p>
+          )}
+
+          {supportTarget === "programme" && (
+            <div className="mt-4">
+              <label className={labelClass} htmlFor="donor-programme">
+                Select a programme *
+              </label>
+              <select
+                id="donor-programme"
+                value={programId}
+                onChange={(event) => setProgramId(event.target.value)}
+                className={selectClass}
+              >
+                <option value="">— Select a programme —</option>
+                {programs.map((program) => (
+                  <option key={program.id} value={program.id}>
+                    {program.title}
+                  </option>
+                ))}
+              </select>
+              {errors.program_id && (
+                <p className="mt-1 text-[12px] text-destructive">{errors.program_id}</p>
+              )}
+            </div>
           )}
 
           {supportTarget === "campaign" && (

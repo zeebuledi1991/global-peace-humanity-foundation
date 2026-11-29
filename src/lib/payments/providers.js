@@ -78,6 +78,26 @@ export const PROVIDERS = [
     ],
     note: "UBL issues credentials and the hosted checkout endpoint only after merchant onboarding. Paste the values from your onboarding pack — the gateway stays inactive until a connection test passes.",
   },
+  {
+    key: "meezan",
+    name: "Meezan Bank",
+    international: "Supported, subject to merchant approval",
+    local: "Supported",
+    recurring: "Supported where enabled for merchant account",
+    supportsRecurring: true,
+    currencies: ["PKR", "USD"],
+    methods: ["Visa", "Mastercard", "Pakistani debit & credit cards"],
+    hosts: {},
+    fields: [
+      { key: "merchant_id", label: "Merchant ID", required: true, secret: false },
+      { key: "merchant_account_id", label: "Merchant Account ID", required: false, secret: false },
+      { key: "api_key", label: "API Key", required: true, secret: false },
+      { key: "api_secret", label: "API Secret", required: true, secret: true },
+      { key: "webhook_secret", label: "Webhook Secret", required: true, secret: true },
+      { key: "checkout_endpoint", label: "Hosted Checkout Endpoint", required: true, secret: false },
+    ],
+    note: "Meezan Bank issues the card-gateway merchant credentials and hosted checkout endpoint only after onboarding. Paste the values from your onboarding pack — the gateway stays inactive until a connection test passes.",
+  },
 ];
 
 export const providerByKey = (key) => PROVIDERS.find((provider) => provider.key === key) || null;
