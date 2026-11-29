@@ -33,6 +33,7 @@ export default function DonationForm({
   const navigate = useNavigate();
   const gateways = methods.gateways || [];
   const banks = methods.banks || [];
+  const hasMethods = gateways.length > 0 || banks.length > 0;
 
   const [frequency, setFrequency] = useState(initialFrequency === "monthly" ? "monthly" : "one_time");
   const [amount, setAmount] = useState(Number(initialAmount) > 0 ? String(initialAmount) : "1000");
@@ -459,14 +460,23 @@ export default function DonationForm({
         aria-hidden="true"
       />
 
-      <button
-        type="submit"
-        disabled={loading || !method}
-        className="mt-6 inline-flex h-13 w-full items-center justify-center gap-2 rounded-sm bg-primary px-7 py-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-foreground disabled:opacity-60"
-      >
-        {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-        {isBank ? "Submit transfer for verification" : "Continue to secure checkout"}
-      </button>
+      {hasMethods ? (
+        <button
+          type="submit"
+          disabled={loading || !method}
+          className="mt-6 inline-flex h-13 w-full items-center justify-center gap-2 rounded-sm bg-primary px-7 py-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-foreground disabled:opacity-60"
+        >
+          {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+          {isBank ? "Submit transfer for verification" : "Continue to secure checkout"}
+        </button>
+      ) : (
+        <a
+          href="mailto:support@gphf.pk?subject=Donation%20enquiry"
+          className="mt-6 inline-flex h-13 w-full items-center justify-center gap-2 rounded-sm bg-primary px-7 py-4 text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-foreground"
+        >
+          Email support@gphf.pk to complete your gift
+        </a>
+      )}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
