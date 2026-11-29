@@ -45,7 +45,7 @@ function BoardPage() {
           />
 
           {members.length > 0 ? (
-            <div className="mt-14 grid items-start gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-14 grid items-start gap-x-[30px] gap-y-[47px] sm:grid-cols-2 lg:grid-cols-4">
               {members.map((person, index) => (
                 <BoardMemberCard key={person.id} person={person} index={index} />
               ))}

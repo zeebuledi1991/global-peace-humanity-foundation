@@ -4,7 +4,7 @@ import PageHero from "@/components/site/PageHero";
 import SectionHeading from "@/components/site/SectionHeading";
 import Reveal from "@/components/site/Reveal";
 import CTABand from "@/components/site/CTABand";
-import PersonCard from "@/components/site/PersonCard";
+import BoardMemberCard from "@/components/site/BoardMemberCard";
 import RegistrationFacts from "@/components/site/RegistrationFacts";
 import { getBoardMembers, getSiteSettings } from "@/lib/content-fns";
 
@@ -178,9 +178,9 @@ function AboutPage() {
           />
 
           {members.length > 0 ? (
-            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {members.slice(0, 4).map((person) => (
-                <PersonCard key={person.id} person={person} />
+            <div className="mt-12 grid items-start gap-x-[30px] gap-y-[47px] sm:grid-cols-2 lg:grid-cols-4">
+              {members.slice(0, 4).map((person, index) => (
+                <BoardMemberCard key={person.id} person={person} index={index} />
               ))}
             </div>
           ) : (

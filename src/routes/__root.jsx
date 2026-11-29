@@ -6,6 +6,9 @@ import { AuthProvider } from "@/lib/AuthContext";
 import { Base44Scripts } from "base44:document";
 import appCss from "@/index.css?url";
 
+const LOGO_URL =
+  "https://media.base44.com/images/public/6b05c6dfcc821afc5baa03e2/9fa438210e5d82d170b31b015b00a831_logo.png";
+
 const SITE_NAME = "Global Peace & Humanity Foundation";
 const SITE_DESCRIPTION =
   "Global Peace & Humanity Foundation (GPHF) is a Pakistan-registered humanitarian organization working for peace, dignity and sustainable development in Pakistan and worldwide.";
@@ -80,10 +83,18 @@ function RootDocument({ children }) {
     <html lang="en">
       <head>
         <HeadContent />
+        {/* Scroll-reveal content starts transparent; without JavaScript it must
+            still be fully readable. */}
+        <noscript>
+          <style>{`[style*="opacity: 0"]{opacity:1 !important;transform:none !important;}`}</style>
+        </noscript>
       </head>
       {/* data-react-root: the builder's preview bridge looks for #root and falls back to this. */}
       <body data-react-root="true">
         {children}
+        <div className="gphf-splash" aria-hidden="true">
+          <img src={LOGO_URL} alt="" width="108" height="108" />
+        </div>
         <Base44Scripts />
         <Scripts />
       </body>

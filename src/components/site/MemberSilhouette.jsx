@@ -4,9 +4,9 @@ import { Image } from "@/components/ui/image";
 // icon on the same light grey (#E8E8E8) as the photo frame. Never redrawn or
 // recoloured: the supplied files are used as they are.
 const MALE_ICON =
-  "https://base44.app/api/apps/6b05c6dfcc821afc5baa03e2/files/mp/public/6b05c6dfcc821afc5baa03e2/507b34aa192e590ec7edfa2175e4e243_male-icon.png";
+  "https://base44.app/api/apps/6b05c6dfcc821afc5baa03e2/files/mp/public/6b05c6dfcc821afc5baa03e2/92193d61c751611305952e6258d898a2_male-icon.png";
 const FEMALE_ICON =
-  "https://base44.app/api/apps/6b05c6dfcc821afc5baa03e2/files/mp/public/6b05c6dfcc821afc5baa03e2/9ff8e6e8ea9aef74dd00e2538836fd3f_female-icon.png";
+  "https://base44.app/api/apps/6b05c6dfcc821afc5baa03e2/files/mp/public/6b05c6dfcc821afc5baa03e2/de3ea22302489f79f95b964134658ab1_female-icon.png";
 
 // Shown only when a member has no photo of their own, inside the very same
 // portrait frame a real photo uses.

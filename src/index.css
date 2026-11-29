@@ -75,9 +75,59 @@
     outline: 2px solid #173451;
     outline-offset: 2px;
   }
+
+  @keyframes gphf-splash-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes gphf-splash-out {
+    0%,
+    60% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
 }
 
 @layer components {
+  /* Short, non-blocking page-load splash: the emblem fades in, then the whole
+     overlay fades away. It never captures clicks and disappears on its own
+     (CSS only), so it can never get stuck on screen. */
+  .gphf-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #fbf7ef;
+    pointer-events: none;
+    animation: gphf-splash-out 1000ms ease-in-out forwards;
+  }
+
+  .gphf-splash img {
+    width: 108px;
+    height: auto;
+    animation: gphf-splash-in 600ms ease-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gphf-splash {
+      display: none;
+    }
+  }
+
   .shell {
     @apply mx-auto w-full max-w-[1480px] px-5 sm:px-8 xl:px-12;
   }
