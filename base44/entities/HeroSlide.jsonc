@@ -1,0 +1,47 @@
+{
+  "name": "HeroSlide",
+  "type": "object",
+  "properties": {
+    "image_url": {
+      "type": "string",
+      "title": "Image URL"
+    },
+    "alt_text": {
+      "type": "string",
+      "title": "Image description"
+    },
+    "caption": {
+      "type": "string",
+      "title": "Caption"
+    },
+    "display_order": {
+      "type": "number",
+      "title": "Display order"
+    },
+    "is_published": {
+      "type": "boolean",
+      "title": "Published in the homepage slideshow"
+    }
+  },
+  "required": [
+    "image_url"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,10 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { ArrowRight, ShieldCheck } from "lucide-react";
-import { Image } from "@/components/ui/image";
+import HeroSlideshow from "@/components/site/HeroSlideshow";
 
-const HERO_IMAGE =
-  "https://media.base44.com/images/public/6b05c6dfcc821afc5baa03e2/9806a4ce3f438ec7a008843b8905ba82_generated_a4a1a7e8.png";
 const QUICK_AMOUNTS = [25, 50, 100];
 
 const rise = {
@@ -16,7 +14,7 @@ const rise = {
   }),
 };
 
-export default function HeroSection() {
+export default function HeroSection({ slides = [] }) {
   return (
     <section className="relative overflow-hidden bg-mist">
       <div
@@ -98,12 +96,7 @@ export default function HeroSection() {
           className="relative"
         >
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm bg-sage shadow-[0_28px_70px_-30px_rgba(23,52,81,0.45)] sm:aspect-[16/11] lg:aspect-[5/6]">
-            <Image
-              src={HERO_IMAGE}
-              alt="Volunteers in green vests handing food parcels to families in a rural village at sunrise"
-              className="h-full w-full"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-navy/35 via-transparent to-transparent" aria-hidden="true" />
+            <HeroSlideshow slides={slides} />
           </div>
 
           <div className="relative -mt-10 ml-4 w-[calc(100%-2rem)] max-w-[330px] rounded-sm border border-border bg-white/95 p-5 shadow-[0_18px_45px_-24px_rgba(23,52,81,0.5)] backdrop-blur-md sm:-mt-14 sm:ml-6 lg:absolute lg:bottom-6 lg:left-6 lg:mt-0 lg:ml-0">

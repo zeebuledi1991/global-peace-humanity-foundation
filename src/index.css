@@ -116,6 +116,25 @@
     animation: gphf-splash-out 1000ms ease-in-out forwards;
   }
 
+  @keyframes gphf-hero-zoom {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.06);
+    }
+  }
+
+  .hero-zoom {
+    animation: gphf-hero-zoom 7s ease-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-zoom {
+      animation: none;
+    }
+  }
+
   .gphf-splash img {
     width: 108px;
     height: auto;

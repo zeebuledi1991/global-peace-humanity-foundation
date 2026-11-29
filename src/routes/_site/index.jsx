@@ -14,6 +14,7 @@ import BoardSection from "@/components/home/BoardSection";
 import {
   getBoardMembers,
   getCampaigns,
+  getHeroSlides,
   getNewsPosts,
   getPrograms,
   getProjects,
@@ -23,16 +24,19 @@ import {
 
 export const Route = createFileRoute("/_site/")({
   loader: async () => {
-    const [programs, projects, stories, campaigns, stats, members, settings] = await Promise.all([
-      getPrograms(),
-      getProjects(),
-      getNewsPosts(),
-      getCampaigns(),
-      getPublicStats(),
-      getBoardMembers(),
-      getSiteSettings(),
-    ]);
+    const [programs, projects, stories, campaigns, stats, members, settings, heroSlides] =
+      await Promise.all([
+        getPrograms(),
+        getProjects(),
+        getNewsPosts(),
+        getCampaigns(),
+        getPublicStats(),
+        getBoardMembers(),
+        getSiteSettings(),
+        getHeroSlides(),
+      ]);
     return {
+      heroSlides: heroSlides || [],
       programs: (programs || []).slice(0, 9),
       projects: (projects || []).slice(0, 3),
       stories: (stories || []).slice(0, 3),
@@ -61,11 +65,11 @@ export const Route = createFileRoute("/_site/")({
 });
 
 function HomePage() {
-  const { programs, projects, stories, campaign, stats, board } = Route.useLoaderData();
+  const { programs, projects, stories, campaign, stats, board, heroSlides } = Route.useLoaderData();
 
   return (
     <>
-      <HeroSection />
+      <HeroSection slides={heroSlides} />
       <IntroSection />
       <MissionVisionSection />
       {programs.length > 0 && <ProgramsSection programs={programs} />}

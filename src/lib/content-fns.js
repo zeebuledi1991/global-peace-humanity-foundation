@@ -27,6 +27,15 @@ export const getProgramBySlug = createServerFn({ method: "GET" })
     return list(res)[0] ?? null;
   });
 
+export const getHeroSlides = createServerFn({ method: "GET" }).handler(async ({ context }) => {
+  const base44 = context.getBase44();
+  const res = await base44.entities.HeroSlide.filter(
+    { is_published: true },
+    { sort: "display_order", limit: 40 }
+  );
+  return list(res).filter((slide) => slide.image_url);
+});
+
 export const getProjects = createServerFn({ method: "GET" }).handler(async ({ context }) => {
   const base44 = context.getBase44();
   const [res, donations] = await Promise.all([
