@@ -48,6 +48,8 @@ const COLUMNS = [
   },
 ];
 
+const FOOTER_NETWORKS = ["social_facebook", "social_tiktok", "social_youtube", "social_instagram"];
+
 export default function SiteFooter({ settings = {} }) {
   const email = settings.email || "support@gphf.pk";
   const phone = settings.phone || "+92 320 7571296";
@@ -69,6 +71,8 @@ export default function SiteFooter({ settings = {} }) {
               Together for Peace. Together for Humanity. A Pakistan-registered foundation serving
               communities in Pakistan and worldwide.
             </p>
+
+            <SocialLinks settings={settings} networks={FOOTER_NETWORKS} className="mt-5" />
 
             <div className="mt-7 rounded-sm border border-border bg-mist p-5">
               <h3 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground">
@@ -113,7 +117,6 @@ export default function SiteFooter({ settings = {} }) {
               Registered in Pakistan
             </p>
 
-            <SocialLinks settings={settings} className="mt-5" />
           </div>
 
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">

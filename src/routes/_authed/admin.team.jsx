@@ -36,6 +36,10 @@ export default function AdminTeamPage() {
       ],
       hint: "Shown on the card only until a photo is uploaded.",
     },
+    { name: "social_facebook", label: "Facebook URL", type: "text", hint: "Shown on the card only once a URL is entered." },
+    { name: "social_tiktok", label: "TikTok URL", type: "text" },
+    { name: "social_youtube", label: "YouTube URL", type: "text" },
+    { name: "social_instagram", label: "Instagram URL", type: "text" },
     { name: "display_order", label: "Display order", type: "number", default: 10 },
     { name: "is_published", label: "Published on the website", type: "checkbox", default: true },
   ];

@@ -25,9 +25,13 @@ function ContactPage() {
   const email = settings.email || "support@gphf.pk";
   const phone = settings.phone || "+92 320 7571296";
   const mapQuery = encodeURIComponent(settings.address || settings.map_query || "Pakistan");
-  const hasSocial = ["social_facebook", "social_instagram", "social_linkedin", "social_youtube"].some(
-    (key) => settings[key]
-  );
+  const hasSocial = [
+    "social_facebook",
+    "social_tiktok",
+    "social_instagram",
+    "social_linkedin",
+    "social_youtube",
+  ].some((key) => settings[key]);
 
   return (
     <>

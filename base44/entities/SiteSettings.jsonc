@@ -98,6 +98,10 @@
       "type": "string",
       "title": "Facebook URL"
     },
+    "social_tiktok": {
+      "type": "string",
+      "title": "TikTok URL"
+    },
     "social_instagram": {
       "type": "string",
       "title": "Instagram URL"

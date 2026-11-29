@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import MemberSilhouette from "@/components/site/MemberSilhouette";
+import MemberSocials from "@/components/site/MemberSocials";
 import { cn } from "@/lib/utils";
 
 const PALETTE = ["#2FA84F", "#12857E", "#7A4FBF", "#C9901A", "#1FA98A"];
@@ -61,6 +62,8 @@ export default function BoardMemberCard({ person, index = 0 }) {
             </p>
           </div>
         </div>
+
+        <MemberSocials person={person} />
       </div>
 
       <button

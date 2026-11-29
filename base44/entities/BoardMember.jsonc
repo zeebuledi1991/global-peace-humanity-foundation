@@ -30,6 +30,22 @@
         "pink"
       ]
     },
+    "social_facebook": {
+      "type": "string",
+      "title": "Facebook URL"
+    },
+    "social_tiktok": {
+      "type": "string",
+      "title": "TikTok URL"
+    },
+    "social_youtube": {
+      "type": "string",
+      "title": "YouTube URL"
+    },
+    "social_instagram": {
+      "type": "string",
+      "title": "Instagram URL"
+    },
     "display_order": {
       "type": "number",
       "title": "Display order"

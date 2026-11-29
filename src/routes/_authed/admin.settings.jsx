@@ -46,6 +46,7 @@ const FIELDS = [
   { name: "stats_districts", label: "Verified figure: districts covered", type: "text" },
   { name: "stats_projects_completed", label: "Verified figure: projects completed", type: "text" },
   { name: "social_facebook", label: "Facebook URL", type: "text" },
+  { name: "social_tiktok", label: "TikTok URL", type: "text" },
   { name: "social_instagram", label: "Instagram URL", type: "text" },
   { name: "social_linkedin", label: "LinkedIn URL", type: "text" },
   { name: "social_youtube", label: "YouTube URL", type: "text" },
