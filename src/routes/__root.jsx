@@ -32,6 +32,15 @@ export const Route = createRootRoute({
         href: "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300..700&display=swap",
       },
       { rel: "stylesheet", href: appCss },
+      {
+        rel: "icon",
+        type: "image/jpeg",
+        href: "https://base44.app/api/apps/6b05c6dfcc821afc5baa03e2/files/mp/public/6b05c6dfcc821afc5baa03e2/2d19c969d5a453e104d4b00433b133bf_GPHF-Logo.jpeg",
+      },
+      {
+        rel: "apple-touch-icon",
+        href: "https://base44.app/api/apps/6b05c6dfcc821afc5baa03e2/files/mp/public/6b05c6dfcc821afc5baa03e2/2d19c969d5a453e104d4b00433b133bf_GPHF-Logo.jpeg",
+      },
     ],
     scripts: [
       {

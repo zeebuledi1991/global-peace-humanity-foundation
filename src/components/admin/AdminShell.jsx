@@ -15,6 +15,7 @@ import {
   Settings,
   ShieldCheck,
   UserCog,
+  UserRound,
   Users,
   Wallet,
 } from "lucide-react";
@@ -35,6 +36,7 @@ const NAV = [
   { to: "/admin/donors", label: "Donors", icon: Users, roles: ALL },
   { to: "/admin/projects", label: "Projects", icon: FolderKanban, roles: PROJECTS },
   { to: "/admin/programs", label: "Programs", icon: BookOpen, roles: CONTENT },
+  { to: "/admin/team", label: "Board & Team", icon: UserRound, roles: CONTENT },
   { to: "/admin/campaigns", label: "Campaigns", icon: Megaphone, roles: CONTENT },
   { to: "/admin/news", label: "News & Stories", icon: Newspaper, roles: CONTENT },
   { to: "/admin/gallery", label: "Gallery", icon: Images, roles: CONTENT },

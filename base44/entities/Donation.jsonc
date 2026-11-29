@@ -42,6 +42,26 @@
         "purple"
       ]
     },
+    "donation_type": {
+      "type": "string",
+      "title": "Donation type",
+      "enum": [
+        "general",
+        "programme",
+        "zakat",
+        "sadaqah"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple",
+        "yellow"
+      ]
+    },
+    "program_id": {
+      "type": "string",
+      "title": "Programme"
+    },
     "is_anonymous": {
       "type": "boolean",
       "title": "Anonymous"

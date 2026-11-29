@@ -18,6 +18,8 @@ const NAV = [
 
 const MORE = [
   { label: "Our Mission & Vision", to: "/mission-vision" },
+  { label: "Board of Directors", to: "/board" },
+  { label: "Appeals", to: "/appeals" },
   { label: "Become a Volunteer", to: "/volunteer" },
   { label: "Become a Partner", to: "/partner" },
   { label: "Financial Transparency", to: "/financial-transparency" },
@@ -52,7 +54,7 @@ export default function SiteHeader() {
     >
       <div className="shell flex h-[74px] items-center justify-between gap-6">
         <Link to="/" aria-label="Global Peace & Humanity Foundation — home">
-          <Logo className={cn("transition-all", scrolled ? "h-11 w-11" : "h-12 w-12")} />
+          <Logo className={cn("transition-all", scrolled ? "h-11" : "h-12")} />
         </Link>
 
         <nav className="hidden items-center gap-7 lg:flex" aria-label="Main navigation">

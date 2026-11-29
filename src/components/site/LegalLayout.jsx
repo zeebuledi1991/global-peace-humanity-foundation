@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { LEGAL_PAGES } from "@/content/legal";
 
-export default function LegalLayout({ slug }) {
+export default function LegalLayout({ slug, extra = null }) {
   const page = LEGAL_PAGES[slug];
 
   return (
@@ -27,6 +27,8 @@ export default function LegalLayout({ slug }) {
               </div>
             </section>
           ))}
+
+          {extra}
         </div>
 
         <div className="mt-14 rounded-sm border border-border bg-mist p-6">

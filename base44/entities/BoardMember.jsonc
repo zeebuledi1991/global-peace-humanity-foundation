@@ -1,0 +1,52 @@
+{
+  "name": "BoardMember",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Full name"
+    },
+    "role": {
+      "type": "string",
+      "title": "Role / position"
+    },
+    "bio": {
+      "type": "string",
+      "title": "Short biography"
+    },
+    "photo_url": {
+      "type": "string",
+      "title": "Photo URL"
+    },
+    "display_order": {
+      "type": "number",
+      "title": "Display order"
+    },
+    "is_published": {
+      "type": "boolean",
+      "title": "Published on the website"
+    }
+  },
+  "required": [
+    "name",
+    "role"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

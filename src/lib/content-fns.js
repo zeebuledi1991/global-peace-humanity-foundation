@@ -124,13 +124,33 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(async (
   return list(res)[0] ?? null;
 });
 
+export const getBoardMembers = createServerFn({ method: "GET" }).handler(async ({ context }) => {
+  const base44 = context.getBase44();
+  const res = await base44.entities.BoardMember.filter(
+    { is_published: true },
+    { sort: "display_order", limit: 50 }
+  );
+  return list(res);
+});
+
 export const getPublicStats = createServerFn({ method: "GET" }).handler(async ({ context }) => {
   const base44 = context.getBase44();
-  const [programs, projects, documents, stories] = await Promise.all([
+  const [programs, projects, documents, stories, settingsRes] = await Promise.all([
     base44.entities.Program.count({ is_published: true }),
     base44.entities.Project.count({ is_published: true }),
     base44.entities.Document.count({ is_published: true }),
     base44.entities.NewsPost.count({ is_published: true }),
+    base44.entities.SiteSettings.list({ limit: 1 }),
   ]);
-  return { programs, projects, documents, stories };
+  // Impact figures appear only once an administrator publishes verified numbers.
+  const settings = list(settingsRes)[0] || {};
+  return {
+    programs,
+    projects,
+    documents,
+    stories,
+    families: settings.stats_families || "",
+    districts: settings.stats_districts || "",
+    completed: settings.stats_projects_completed || "",
+  };
 });

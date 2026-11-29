@@ -34,6 +34,10 @@
       "type": "string",
       "title": "Office address"
     },
+    "website_url": {
+      "type": "string",
+      "title": "Website address"
+    },
     "office_hours": {
       "type": "string",
       "title": "Office hours"
@@ -45,6 +49,42 @@
     "registration_note": {
       "type": "string",
       "title": "Registration note"
+    },
+    "registration_number": {
+      "type": "string",
+      "title": "Registration number"
+    },
+    "registration_act": {
+      "type": "string",
+      "title": "Registered under act"
+    },
+    "founding_year": {
+      "type": "string",
+      "title": "Founding year"
+    },
+    "safeguarding_officer": {
+      "type": "string",
+      "title": "Safeguarding officer name"
+    },
+    "safeguarding_policy_version": {
+      "type": "string",
+      "title": "Safeguarding policy version"
+    },
+    "safeguarding_policy_date": {
+      "type": "string",
+      "title": "Safeguarding policy date"
+    },
+    "stats_families": {
+      "type": "string",
+      "title": "Verified figure: families reached"
+    },
+    "stats_districts": {
+      "type": "string",
+      "title": "Verified figure: districts covered"
+    },
+    "stats_projects_completed": {
+      "type": "string",
+      "title": "Verified figure: projects completed"
     },
     "map_query": {
       "type": "string",
@@ -67,6 +107,7 @@
       "title": "YouTube URL"
     }
   },
+  "required": [],
   "rls": {
     "read": {},
     "create": {

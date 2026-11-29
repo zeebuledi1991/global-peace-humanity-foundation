@@ -4,11 +4,17 @@ import PageHero from "@/components/site/PageHero";
 import SectionHeading from "@/components/site/SectionHeading";
 import Reveal from "@/components/site/Reveal";
 import CTABand from "@/components/site/CTABand";
+import PersonCard from "@/components/site/PersonCard";
+import { getBoardMembers, getSiteSettings } from "@/lib/content-fns";
 
 const ABOUT_IMAGE =
   "https://media.base44.com/images/public/6b05c6dfcc821afc5baa03e2/90fec5628c4d5fa9d809caa58b3cd330_generated_7a420e36.png";
 
 export const Route = createFileRoute("/_site/about")({
+  loader: async () => {
+    const [members, settings] = await Promise.all([getBoardMembers(), getSiteSettings()]);
+    return { members: members || [], settings: settings || {} };
+  },
   head: () => ({
     meta: [
       { title: "About Us — Global Peace & Humanity Foundation" },
@@ -41,6 +47,8 @@ const PILLARS = [
 ];
 
 function AboutPage() {
+  const { members, settings } = Route.useLoaderData();
+
   return (
     <>
       <PageHero
@@ -132,9 +140,9 @@ function AboutPage() {
             <SectionHeading eyebrow="Governance" title="Accountable stewardship." />
             <div className="mt-5 space-y-4 text-[15px] leading-relaxed text-muted-foreground">
               <p>
-                The foundation is governed by a leadership team responsible for programme delivery,
-                financial oversight and safeguarding. Named board members and their biographies will
-                be published here once confirmed for publication.
+                The foundation is governed by a board of directors responsible for programme delivery,
+                financial oversight and safeguarding. Our board members and management team are named
+                below.
               </p>
               <p>
                 Registration details and certificates are published in the transparency section when
@@ -156,6 +164,69 @@ function AboutPage() {
                 Safeguarding policy
               </Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-mist py-20 sm:py-24">
+        <div className="shell">
+          <SectionHeading
+            eyebrow="Leadership"
+            title="Board of Directors & our team."
+            description="The people accountable for how every donation is used and how every programme is delivered."
+          />
+
+          {members.length > 0 ? (
+            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {members.slice(0, 4).map((person) => (
+                <PersonCard key={person.id} person={person} />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-10 rounded-sm border border-border bg-white p-6 text-[14px] text-muted-foreground">
+              Board member profiles will be published here once confirmed.
+            </p>
+          )}
+
+          <Link
+            to="/board"
+            className="mt-10 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary transition-colors hover:text-foreground"
+          >
+            Full board of directors
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+
+      <section className="bg-white py-16 sm:py-20">
+        <div className="shell grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+          <SectionHeading eyebrow="Registration" title="Registered in Pakistan." />
+          <div>
+            <dl className="grid gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-3">
+              {[
+                ["Registration number", settings.registration_number || "[TO BE FILLED BY ADMIN]"],
+                ["Registered under", settings.registration_act || "[TO BE FILLED BY ADMIN]"],
+                ["Founded", settings.founding_year || "[TO BE FILLED BY ADMIN]"],
+              ].map(([label, value]) => (
+                <div key={label} className="bg-white p-5">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    {label}
+                  </dt>
+                  <dd className="mt-2 text-[14px] leading-snug text-foreground">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-5 text-[14px] leading-relaxed text-muted-foreground">
+              {settings.registration_note ||
+                "Registration certificates are published in the transparency section once approved."}
+            </p>
+            <Link
+              to="/financial-transparency"
+              className="mt-5 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary transition-colors hover:text-foreground"
+            >
+              Registration documents
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>

@@ -1,7 +1,14 @@
 import Reveal from "@/components/site/Reveal";
 
 export default function ImpactSection({ stats = {} }) {
+  const verifiedStats = [
+    stats.families && { value: stats.families, label: "Families reached", note: "Verified figure" },
+    stats.districts && { value: stats.districts, label: "Districts covered", note: "Verified figure" },
+    stats.completed && { value: stats.completed, label: "Projects completed", note: "Verified figure" },
+  ].filter(Boolean);
+
   const impactStats = [
+    ...verifiedStats,
     {
       value: String(stats.programs ?? 0),
       label: "Humanitarian focus areas",

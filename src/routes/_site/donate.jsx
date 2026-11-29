@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Building2, CreditCard, FileCheck2, Globe2, ShieldCheck } from "lucide-react";
 import PageHero from "@/components/site/PageHero";
 import DonationForm from "@/components/forms/DonationForm";
-import { getCampaigns, getProjects, getSiteSettings } from "@/lib/content-fns";
+import { getCampaigns, getPrograms, getProjects, getSiteSettings } from "@/lib/content-fns";
 import { getCheckoutMethods } from "@/lib/payment-fns";
 
 export const Route = createFileRoute("/_site/donate")({
@@ -10,15 +10,17 @@ export const Route = createFileRoute("/_site/donate")({
     amount: search.amount ? String(search.amount) : undefined,
     frequency: search.frequency ? String(search.frequency) : undefined,
     project: search.project ? String(search.project) : undefined,
+    type: search.type ? String(search.type) : undefined,
   }),
   loader: async () => {
-    const [campaigns, projects, settings, methods] = await Promise.all([
+    const [campaigns, projects, programs, settings, methods] = await Promise.all([
       getCampaigns(),
       getProjects(),
+      getPrograms(),
       getSiteSettings(),
       getCheckoutMethods(),
     ]);
-    return { campaigns, projects, settings, methods };
+    return { campaigns, projects, programs, settings, methods };
   },
   head: () => ({
     meta: [
@@ -34,15 +36,15 @@ export const Route = createFileRoute("/_site/donate")({
 });
 
 function DonatePage() {
-  const { campaigns, projects, settings, methods } = Route.useLoaderData();
+  const { campaigns, projects, programs, settings, methods } = Route.useLoaderData();
   const search = Route.useSearch();
 
   return (
     <>
       <PageHero
         eyebrow="Donate"
-        title="Your gift becomes someone's next meal, lesson or clean drink of water."
-        description="Give from anywhere in the world. Every donation is recorded with a reference, verified before a receipt is issued, and reported in our transparency section."
+        title="Your Donation Can Change Lives"
+        description="Be the reason someone smiles today. Every donation is recorded with a reference, verified before a receipt is issued, and reported in our transparency section."
       />
 
       <section className="bg-background py-14 sm:py-20">
@@ -51,10 +53,12 @@ function DonatePage() {
             <DonationForm
               campaigns={campaigns || []}
               projects={projects || []}
+              programs={programs || []}
               methods={methods || { gateways: [], banks: [] }}
               initialAmount={search.amount}
               initialFrequency={search.frequency}
               initialProject={search.project}
+              initialType={search.type}
             />
           </div>
 

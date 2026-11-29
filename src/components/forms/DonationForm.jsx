@@ -6,27 +6,42 @@ import { startGatewayPayment, submitBankTransferDonation } from "@/lib/payment-f
 import { submitCheckoutAction } from "@/lib/payments/checkout";
 import PaymentMethodPicker from "@/components/checkout/PaymentMethodPicker";
 import BankTransferFields from "@/components/checkout/BankTransferFields";
-import { COUNTRIES, CURRENCIES, SUGGESTED_AMOUNTS } from "@/content/options";
+import { COUNTRIES, CURRENCIES } from "@/content/options";
+
+const PKR_PRESETS = [500, 1000, 2500, 5000, 10000];
+
+const DONATION_TYPES = [
+  { value: "general", label: "General Donation", note: "Where it is needed most" },
+  { value: "programme", label: "Programme-Specific", note: "Choose a programme below" },
+  { value: "zakat", label: "Zakat", note: "Managed separately under Shariah principles" },
+  { value: "sadaqah", label: "Sadaqah", note: "Ongoing voluntary charity" },
+];
 import { inputClass, labelClass, selectClass, textareaClass } from "@/components/site/formStyles";
 import { cn } from "@/lib/utils";
 
 export default function DonationForm({
   campaigns = [],
   projects = [],
+  programs = [],
   methods = { gateways: [], banks: [] },
   initialAmount,
   initialFrequency,
   initialProject,
+  initialType,
 }) {
   const navigate = useNavigate();
   const gateways = methods.gateways || [];
   const banks = methods.banks || [];
 
   const [frequency, setFrequency] = useState(initialFrequency === "monthly" ? "monthly" : "one_time");
-  const [amount, setAmount] = useState(
-    SUGGESTED_AMOUNTS.includes(Number(initialAmount)) ? String(initialAmount) : "50"
+  const [amount, setAmount] = useState(Number(initialAmount) > 0 ? String(initialAmount) : "1000");
+  const [currency, setCurrency] = useState(
+    !gateways.length || gateways[0].currencies.includes("PKR") ? "PKR" : gateways[0].currencies[0]
   );
-  const [currency, setCurrency] = useState(gateways[0]?.currencies?.[0] || "USD");
+  const [donationType, setDonationType] = useState(
+    DONATION_TYPES.some((entry) => entry.value === initialType) ? initialType : "general"
+  );
+  const [programId, setProgramId] = useState("");
   const [method, setMethod] = useState(gateways[0]?.id || (banks.length ? "bank_transfer" : ""));
   const [bank, setBank] = useState({
     bank_account_id: banks[0]?.id || "",
@@ -68,6 +83,14 @@ export default function DonationForm({
     }
   };
 
+  const customAmount = amount !== "" && !PKR_PRESETS.includes(Number(amount));
+
+  const applyAmount = (preset) => {
+    setAmount(String(preset));
+    // Preset amounts are in rupees, so switch the currency whenever the method allows it.
+    if (!gateway || gateway.currencies.includes("PKR")) setCurrency("PKR");
+  };
+
   const onSubmit = async (event) => {
     event.preventDefault();
     const numeric = Number(amount);
@@ -78,6 +101,8 @@ export default function DonationForm({
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.donor_email.trim()))
       nextErrors.donor_email = "Enter a valid email address.";
     if (!values.country) nextErrors.country = "Please select your country.";
+    if (donationType === "programme" && !programId)
+      nextErrors.program_id = "Choose the programme you would like to support.";
     if (isBank && bank.transfer_reference.trim().length < 2)
       nextErrors.transfer_reference = "Add the reference your bank shows for this transfer.";
     setErrors(nextErrors);
@@ -94,6 +119,8 @@ export default function DonationForm({
       frequency,
       is_anonymous: anonymous,
       dedication: values.dedication,
+      donation_type: donationType,
+      program_id: programId,
       campaign_id: values.campaign_id,
       project_id: values.project_id,
       website: values.website,
@@ -157,30 +184,71 @@ export default function DonationForm({
       </div>
 
       <div className="mt-6">
-        <span className={labelClass}>Choose an amount</span>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {SUGGESTED_AMOUNTS.map((preset) => (
+        <span className={labelClass}>Donation type</span>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {DONATION_TYPES.map((entry) => (
+            <button
+              key={entry.value}
+              type="button"
+              onClick={() => setDonationType(entry.value)}
+              aria-pressed={donationType === entry.value}
+              className={cn(
+                "rounded-sm border px-4 py-3 text-left transition-colors",
+                donationType === entry.value
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-primary"
+              )}
+            >
+              <span className="block text-[13px] font-semibold text-foreground">{entry.label}</span>
+              <span className="mt-0.5 block text-[11px] text-muted-foreground">{entry.note}</span>
+            </button>
+          ))}
+        </div>
+        {donationType === "zakat" && (
+          <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
+            Zakat is recorded separately and is never treated as an unrestricted general donation.
+          </p>
+        )}
+      </div>
+
+      <div className="mt-6">
+        <span className={labelClass}>Choose an amount (PKR)</span>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          {PKR_PRESETS.map((preset) => (
             <button
               key={preset}
               type="button"
-              onClick={() => setAmount(String(preset))}
+              onClick={() => applyAmount(preset)}
               aria-pressed={Number(amount) === preset}
               className={cn(
-                "rounded-sm border px-2 py-3 text-[14px] font-semibold transition-colors",
+                "rounded-sm border px-2 py-3 text-[13px] font-semibold transition-colors",
                 Number(amount) === preset
                   ? "border-primary bg-primary text-white"
                   : "border-border text-foreground hover:border-primary hover:text-primary"
               )}
             >
-              ${preset}
+              Rs {preset.toLocaleString("en-US")}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => setAmount("")}
+            aria-pressed={customAmount}
+            className={cn(
+              "rounded-sm border px-2 py-3 text-[13px] font-semibold transition-colors",
+              customAmount
+                ? "border-primary bg-primary text-white"
+                : "border-border text-foreground hover:border-primary hover:text-primary"
+            )}
+          >
+            Custom
+          </button>
         </div>
 
         <div className="mt-3 grid gap-3 sm:grid-cols-[1.4fr_1fr]">
           <div>
             <label className={labelClass} htmlFor="donation-amount">
-              Amount
+              Amount ({currency})
             </label>
             <input
               id="donation-amount"
@@ -273,6 +341,26 @@ export default function DonationForm({
           </label>
           <input id="donor-phone" value={values.donor_phone} onChange={update("donor_phone")} className={inputClass} />
         </div>
+      </div>
+
+      <div className="mt-4">
+        <label className={labelClass} htmlFor="donor-programme">
+          Select cause / programme {donationType === "programme" ? "*" : ""}
+        </label>
+        <select
+          id="donor-programme"
+          value={programId}
+          onChange={(event) => setProgramId(event.target.value)}
+          className={selectClass}
+        >
+          <option value="">Where it is needed most</option>
+          {programs.map((program) => (
+            <option key={program.id} value={program.id}>
+              {program.title}
+            </option>
+          ))}
+        </select>
+        {errors.program_id && <p className="mt-1 text-[12px] text-destructive">{errors.program_id}</p>}
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">

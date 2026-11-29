@@ -5,6 +5,8 @@ const BASE = "https://gphf.pk";
 const STATIC_PATHS = [
   "/",
   "/about",
+  "/board",
+  "/appeals",
   "/mission-vision",
   "/programs",
   "/projects",

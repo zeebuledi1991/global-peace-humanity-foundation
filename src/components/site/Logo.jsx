@@ -2,7 +2,7 @@ import { Image } from "@/components/ui/image";
 import { cn } from "@/lib/utils";
 
 export const LOGO_URL =
-  "https://media.base44.com/images/public/user_6aeda2ecb9f864218d6cd8a6/32dc3e87a05943671603e36a4f455eb3_GlobalPeaceandHumanityEmblem.png";
+  "https://base44.app/api/apps/6b05c6dfcc821afc5baa03e2/files/mp/public/6b05c6dfcc821afc5baa03e2/2d19c969d5a453e104d4b00433b133bf_GPHF-Logo.jpeg";
 
 export default function Logo({ className, withText = true, tone = "dark" }) {
   return (
@@ -11,7 +11,7 @@ export default function Logo({ className, withText = true, tone = "dark" }) {
         src={LOGO_URL}
         alt="Global Peace & Humanity Foundation emblem"
         fittingType="fit"
-        className={cn("h-12 w-12 shrink-0", className)}
+        className={cn("h-12 w-auto shrink-0", className)}
       />
       {withText && (
         <span className="hidden leading-tight sm:block">
