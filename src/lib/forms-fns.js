@@ -64,6 +64,12 @@ export const getDonationReceipt = createServerFn({ method: "GET" })
     const res = await db.entities.Donation.filter({ reference: data.reference }, { limit: 1 });
     const donation = (Array.isArray(res) ? res : res?.items ?? [])[0];
     if (!donation) return null;
+    const [campaign, project] = await Promise.all([
+      donation.campaign_id
+        ? db.entities.Campaign.get(donation.campaign_id).catch(() => null)
+        : null,
+      donation.project_id ? db.entities.Project.get(donation.project_id).catch(() => null) : null,
+    ]);
     return {
       reference: donation.reference,
       amount: donation.amount,
@@ -78,6 +84,7 @@ export const getDonationReceipt = createServerFn({ method: "GET" })
       dedication: donation.dedication || "",
       campaign_id: donation.campaign_id || "",
       project_id: donation.project_id || "",
+      supporting: campaign?.title || project?.title || "",
     };
   });
 

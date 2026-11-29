@@ -122,6 +122,12 @@ function ConfirmationPage() {
               <dt className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Pledge date</dt>
               <dd className="mt-1.5 text-[15px] text-foreground">{formatDate(donation.created_date)}</dd>
             </div>
+            {donation.supporting && (
+              <div className="bg-white p-5 sm:col-span-2">
+                <dt className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Supporting</dt>
+                <dd className="mt-1.5 text-[15px] text-foreground">{donation.supporting}</dd>
+              </div>
+            )}
           </dl>
 
           {donation.dedication && (

@@ -7,8 +7,16 @@ import { submitCheckoutAction } from "@/lib/payments/checkout";
 import PaymentMethodPicker from "@/components/checkout/PaymentMethodPicker";
 import BankTransferFields from "@/components/checkout/BankTransferFields";
 import { COUNTRIES, CURRENCIES } from "@/content/options";
+import { formatCurrency } from "@/lib/format";
 
 const PKR_PRESETS = [500, 1000, 2500, 5000, 10000];
+
+// The donor picks one thing to support — never a campaign and a project together.
+const SUPPORT_TARGETS = [
+  { value: "campaign", label: "A Campaign", note: "Give to one of our appeals" },
+  { value: "project", label: "A Project", note: "Fund a specific project" },
+  { value: "general", label: "Where it is needed most", note: "Let us direct your gift" },
+];
 
 const DONATION_TYPES = [
   { value: "general", label: "General Donation", note: "Where it is needed most" },
@@ -43,6 +51,7 @@ export default function DonationForm({
     DONATION_TYPES.some((entry) => entry.value === initialType) ? initialType : "general"
   );
   const [programId, setProgramId] = useState(initialProgram || "");
+  const [supportTarget, setSupportTarget] = useState(initialProject ? "project" : "");
   const [method, setMethod] = useState("");
   const [bank, setBank] = useState({
     bank_account_id: banks[0]?.id || "",
@@ -57,7 +66,7 @@ export default function DonationForm({
     donor_phone: "",
     country: "",
     dedication: "",
-    campaign_id: campaigns[0]?.id || "",
+    campaign_id: "",
     project_id: initialProject || "",
     website: "",
   });
@@ -71,6 +80,26 @@ export default function DonationForm({
     ? CURRENCIES.filter((option) => gateway.currencies.includes(option.code))
     : CURRENCIES;
   const monthlySupported = !gateway || gateway.supportsRecurring;
+
+  // Everything the donor must choose before the gift can be submitted.
+  const causeReady =
+    donationType === "programme"
+      ? Boolean(programId)
+      : supportTarget === "general" ||
+        (supportTarget === "campaign" && Boolean(values.campaign_id)) ||
+        (supportTarget === "project" && Boolean(values.project_id));
+  const canSubmit = Boolean(method) && Number(amount) > 0 && causeReady;
+
+  const selectedCause =
+    donationType === "programme"
+      ? programs.find((program) => program.id === programId)?.title
+      : supportTarget === "campaign"
+        ? campaigns.find((campaign) => campaign.id === values.campaign_id)?.title
+        : supportTarget === "project"
+          ? projects.find((project) => project.id === values.project_id)?.title
+          : supportTarget === "general"
+            ? "Where it is needed most"
+            : null;
 
   const update = (field) => (event) => setValues((prev) => ({ ...prev, [field]: event.target.value }));
 
@@ -108,6 +137,12 @@ export default function DonationForm({
     if (!values.country) nextErrors.country = "Please select your country.";
     if (donationType === "programme" && !programId)
       nextErrors.program_id = "Choose the programme you would like to support.";
+    if (donationType !== "programme" && !supportTarget)
+      nextErrors.support_target = "Choose what you would like to support.";
+    if (supportTarget === "campaign" && !values.campaign_id)
+      nextErrors.campaign_id = "Choose a campaign.";
+    if (supportTarget === "project" && !values.project_id)
+      nextErrors.project_id = "Choose a project.";
     if (isBank && bank.transfer_reference.trim().length < 2)
       nextErrors.transfer_reference = "Add the reference your bank shows for this transfer.";
     setErrors(nextErrors);
@@ -126,8 +161,8 @@ export default function DonationForm({
       dedication: values.dedication,
       donation_type: donationType,
       program_id: programId,
-      campaign_id: values.campaign_id,
-      project_id: values.project_id,
+      campaign_id: supportTarget === "campaign" ? values.campaign_id : "",
+      project_id: supportTarget === "project" ? values.project_id : "",
       website: values.website,
     };
 
@@ -348,64 +383,103 @@ export default function DonationForm({
         </div>
       </div>
 
-      <div className="mt-4">
-        <label className={labelClass} htmlFor="donor-programme">
-          Select cause / programme {donationType === "programme" ? "*" : ""}
-        </label>
-        <select
-          id="donor-programme"
-          value={programId}
-          onChange={(event) => setProgramId(event.target.value)}
-          className={selectClass}
-        >
-          <option value="">Where it is needed most</option>
-          {programs.map((program) => (
-            <option key={program.id} value={program.id}>
-              {program.title}
-            </option>
-          ))}
-        </select>
-        {errors.program_id && <p className="mt-1 text-[12px] text-destructive">{errors.program_id}</p>}
-      </div>
+      {donationType === "programme" && (
+        <div className="mt-4">
+          <label className={labelClass} htmlFor="donor-programme">
+            Select a programme *
+          </label>
+          <select
+            id="donor-programme"
+            value={programId}
+            onChange={(event) => setProgramId(event.target.value)}
+            className={selectClass}
+          >
+            <option value="">— Select a programme —</option>
+            {programs.map((program) => (
+              <option key={program.id} value={program.id}>
+                {program.title}
+              </option>
+            ))}
+          </select>
+          {errors.program_id && <p className="mt-1 text-[12px] text-destructive">{errors.program_id}</p>}
+        </div>
+      )}
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className={labelClass} htmlFor="donor-campaign">
-            Support a campaign
-          </label>
-          <select
-            id="donor-campaign"
-            value={values.campaign_id}
-            onChange={update("campaign_id")}
-            className={selectClass}
-          >
-            <option value="">Where it is needed most</option>
-            {campaigns.map((campaign) => (
-              <option key={campaign.id} value={campaign.id}>
-                {campaign.title}
-              </option>
+      {donationType !== "programme" && (
+        <div className="mt-6">
+          <span className={labelClass}>What would you like to support?</span>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {SUPPORT_TARGETS.map((target) => (
+              <button
+                key={target.value}
+                type="button"
+                onClick={() => setSupportTarget(target.value)}
+                aria-pressed={supportTarget === target.value}
+                className={cn(
+                  "rounded-sm border px-4 py-3 text-left transition-colors",
+                  supportTarget === target.value
+                    ? "border-primary bg-primary/5"
+                    : "border-border hover:border-primary"
+                )}
+              >
+                <span className="block text-[13px] font-semibold text-foreground">{target.label}</span>
+                <span className="mt-0.5 block text-[11px] text-muted-foreground">{target.note}</span>
+              </button>
             ))}
-          </select>
+          </div>
+          {errors.support_target && (
+            <p className="mt-1 text-[12px] text-destructive">{errors.support_target}</p>
+          )}
+
+          {supportTarget === "campaign" && (
+            <div className="mt-4">
+              <label className={labelClass} htmlFor="donor-campaign">
+                Select a campaign *
+              </label>
+              <select
+                id="donor-campaign"
+                value={values.campaign_id}
+                onChange={update("campaign_id")}
+                className={selectClass}
+              >
+                <option value="">— Select a campaign —</option>
+                {campaigns.map((campaign) => (
+                  <option key={campaign.id} value={campaign.id}>
+                    {campaign.title}
+                  </option>
+                ))}
+              </select>
+              {errors.campaign_id && (
+                <p className="mt-1 text-[12px] text-destructive">{errors.campaign_id}</p>
+              )}
+            </div>
+          )}
+
+          {supportTarget === "project" && (
+            <div className="mt-4">
+              <label className={labelClass} htmlFor="donor-project">
+                Select a project *
+              </label>
+              <select
+                id="donor-project"
+                value={values.project_id}
+                onChange={update("project_id")}
+                className={selectClass}
+              >
+                <option value="">— Select a project —</option>
+                {projects.map((project) => (
+                  <option key={project.id} value={project.id}>
+                    {project.title}
+                  </option>
+                ))}
+              </select>
+              {errors.project_id && (
+                <p className="mt-1 text-[12px] text-destructive">{errors.project_id}</p>
+              )}
+            </div>
+          )}
         </div>
-        <div>
-          <label className={labelClass} htmlFor="donor-project">
-            Or a specific project
-          </label>
-          <select
-            id="donor-project"
-            value={values.project_id}
-            onChange={update("project_id")}
-            className={selectClass}
-          >
-            <option value="">No specific project</option>
-            {projects.map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.title}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+      )}
 
       <div className="mt-4">
         <label className={labelClass} htmlFor="donor-dedication">
@@ -459,10 +533,20 @@ export default function DonationForm({
         aria-hidden="true"
       />
 
+      <div className="mt-6 rounded-sm border border-border bg-mist px-4 py-3">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          Your donation
+        </p>
+        <p className="mt-1 text-[13px] leading-relaxed text-foreground">
+          {formatCurrency(Number(amount) || 0, currency)} · {frequency === "monthly" ? "Monthly" : "One-time"}
+          {selectedCause ? ` · ${selectedCause}` : ""}
+        </p>
+      </div>
+
       <button
         type="submit"
-        disabled={loading || !method}
-        className="mt-6 inline-flex h-13 w-full items-center justify-center gap-2 rounded-sm bg-primary px-7 py-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-foreground disabled:cursor-not-allowed disabled:opacity-50"
+        disabled={loading || !canSubmit}
+        className="mt-4 inline-flex h-13 w-full items-center justify-center gap-2 rounded-sm bg-primary px-7 py-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-foreground disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
         Complete Your Gift

@@ -44,24 +44,20 @@ export default function BoardMemberCard({ person, index = 0 }) {
         <h3 className="text-[21px] font-bold leading-tight text-white">{person.name}</h3>
         <p className="mt-1.5 text-[13px] leading-snug text-white/90">{person.role}</p>
 
-        {/* The biography is an overlay inside this card, so opening it never
-            changes any card's height, position or button placement. */}
+        {/* The biography opens inside this card only: the card grows downwards
+            with the full text, while every other card keeps its exact height
+            and its own button stays put. */}
         <div
           id={bioId}
           aria-hidden={!expanded}
-          className={cn(
-            "absolute inset-1.5 overflow-y-auto rounded-sm bg-black/25 px-3.5 py-3 text-left transition-all duration-300 ease-in-out",
-            expanded
-              ? "pointer-events-auto translate-y-0 opacity-100"
-              : "pointer-events-none translate-y-2 opacity-0"
-          )}
+          className="grid transition-all duration-300 ease-in-out"
+          style={{ gridTemplateRows: expanded ? "1fr" : "0fr", opacity: expanded ? 1 : 0 }}
         >
-          <p className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/70">
-            {person.name}
-          </p>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-white/95">
-            {person.bio || "Biography to be added by the administrator."}
-          </p>
+          <div className="overflow-hidden">
+            <p className="mt-4 border-t border-white/25 pt-4 text-left text-[12px] leading-relaxed text-white/95">
+              {person.bio || "Biography to be added by the administrator."}
+            </p>
+          </div>
         </div>
       </div>
 
