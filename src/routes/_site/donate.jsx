@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Building2, CreditCard, FileCheck2, Globe2, ShieldCheck } from "lucide-react";
+import { Building2, CreditCard, FileCheck2, Globe2, ShieldCheck, Smartphone } from "lucide-react";
 import PageHero from "@/components/site/PageHero";
 import DonationForm from "@/components/forms/DonationForm";
 import { getCampaigns, getPrograms, getProjects, getSiteSettings } from "@/lib/content-fns";
@@ -10,6 +10,7 @@ export const Route = createFileRoute("/_site/donate")({
     amount: search.amount ? String(search.amount) : undefined,
     frequency: search.frequency ? String(search.frequency) : undefined,
     project: search.project ? String(search.project) : undefined,
+    program: search.program ? String(search.program) : undefined,
     type: search.type ? String(search.type) : undefined,
   }),
   loader: async () => {
@@ -35,9 +36,57 @@ export const Route = createFileRoute("/_site/donate")({
   component: DonatePage,
 });
 
+const PENDING_DETAIL =
+  "Details being finalised — write to support@gphf.pk and our team will complete your gift today.";
+
 function DonatePage() {
   const { campaigns, projects, programs, settings, methods } = Route.useLoaderData();
   const search = Route.useSearch();
+
+  const accounts = methods?.banks || [];
+  const gatewayList = methods?.gateways || [];
+  const accountsOf = (type) => accounts.filter((account) => (account.method_type || "bank") === type);
+  const describe = (account) =>
+    [
+      account.account_title,
+      account.account_number ? `A/c ${account.account_number}` : "",
+      account.iban ? `IBAN ${account.iban}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+  const paymentOptions = [
+    {
+      key: "bank",
+      icon: Building2,
+      title: "Bank transfer",
+      ready: accountsOf("bank").length > 0,
+      detail: accountsOf("bank").length ? accountsOf("bank").map(describe).join(" | ") : PENDING_DETAIL,
+    },
+    {
+      key: "jazzcash",
+      icon: Smartphone,
+      title: "JazzCash",
+      ready: accountsOf("jazzcash").length > 0,
+      detail: accountsOf("jazzcash").length ? accountsOf("jazzcash").map(describe).join(" | ") : PENDING_DETAIL,
+    },
+    {
+      key: "easypaisa",
+      icon: Smartphone,
+      title: "Easypaisa",
+      ready: accountsOf("easypaisa").length > 0,
+      detail: accountsOf("easypaisa").length ? accountsOf("easypaisa").map(describe).join(" | ") : PENDING_DETAIL,
+    },
+    {
+      key: "card",
+      icon: CreditCard,
+      title: "Debit / credit card",
+      ready: gatewayList.length > 0,
+      detail: gatewayList.length
+        ? `${gatewayList.map((gateway) => gateway.name).join(", ")} — secure hosted checkout. Card details are never entered on this site.`
+        : PENDING_DETAIL,
+    },
+  ];
 
   return (
     <>
@@ -58,6 +107,7 @@ function DonatePage() {
               initialAmount={search.amount}
               initialFrequency={search.frequency}
               initialProject={search.project}
+              initialProgram={search.program}
               initialType={search.type}
             />
           </div>
@@ -66,43 +116,18 @@ function DonatePage() {
             <div className="rounded-sm border border-border bg-white p-6">
               <h2 className="text-[17px] font-semibold text-foreground">Payment methods</h2>
               <ul className="mt-4 space-y-4">
-                {(methods?.gateways || []).map((gateway) => (
-                  <li key={gateway.id} className="flex gap-3">
-                    <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                {paymentOptions.map((option) => (
+                  <li key={option.key} className="flex gap-3">
+                    <option.icon
+                      className={`mt-0.5 h-4 w-4 shrink-0 ${option.ready ? "text-primary" : "text-muted-foreground"}`}
+                      aria-hidden="true"
+                    />
                     <div>
-                      <p className="text-[14px] font-medium text-foreground">{gateway.name}</p>
-                      <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-                        {gateway.methods.join(" · ")}. Accepts {gateway.currencies.join(", ")}.
-                        {gateway.supportsRecurring ? " One-time and monthly gifts." : " One-time gifts."}
-                      </p>
+                      <p className="text-[14px] font-medium text-foreground">{option.title}</p>
+                      <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">{option.detail}</p>
                     </div>
                   </li>
                 ))}
-                {(methods?.banks || []).length > 0 && (
-                  <li className="flex gap-3">
-                    <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    <div>
-                      <p className="text-[14px] font-medium text-foreground">Bank transfer</p>
-                      <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-                        Transfer to {(methods.banks || []).length > 1 ? "one of our accounts" : "our account"} and
-                        submit your transfer reference. Our finance team verifies every transfer before a receipt
-                        is issued.
-                      </p>
-                    </div>
-                  </li>
-                )}
-                {!(methods?.gateways || []).length && (
-                  <li className="flex gap-3">
-                    <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                    <div>
-                      <p className="text-[14px] font-medium text-foreground">Card / hosted checkout</p>
-                      <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-                        Card gateways are being activated with our banks. Each one appears here the moment it
-                        is live — we never accept card payments before then.
-                      </p>
-                    </div>
-                  </li>
-                )}
                 <li className="flex gap-3">
                   <Globe2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                   <div>
@@ -114,6 +139,14 @@ function DonatePage() {
                   </div>
                 </li>
               </ul>
+              <p className="mt-4 border-t border-border pt-4 text-[12px] leading-relaxed text-muted-foreground">
+                Payment details are managed by the foundation's finance team. If a method shows
+                &ldquo;details being finalised&rdquo;, write to{" "}
+                <a className="font-medium text-primary hover:underline" href="mailto:support@gphf.pk">
+                  support@gphf.pk
+                </a>{" "}
+                and we will complete your gift directly.
+              </p>
             </div>
 
             <div className="rounded-sm border border-border bg-mist p-6">
@@ -146,13 +179,15 @@ function DonatePage() {
               </div>
             </div>
 
-            {(methods?.banks || []).length > 0 ? (
+            {accounts.length > 0 ? (
               <div className="rounded-sm border border-border bg-white p-6">
                 <h2 className="text-[17px] font-semibold text-foreground">Bank transfer details</h2>
                 <div className="mt-3 space-y-3">
-                  {(methods.banks || []).map((account) => (
+                  {accounts.map((account) => (
                     <div key={account.id} className="rounded-sm border border-border p-3">
-                      <p className="text-[13px] font-semibold text-foreground">{account.bank_name}</p>
+                      <p className="text-[13px] font-semibold text-foreground">
+                        {account.bank_name || account.method_type}
+                      </p>
                       <p className="mt-0.5 text-[12px] text-muted-foreground">{account.account_title}</p>
                       <dl className="mt-2 space-y-1 text-[12px]">
                         {[

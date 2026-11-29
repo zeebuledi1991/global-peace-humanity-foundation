@@ -81,6 +81,7 @@ function ProgramDetailPage() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 to="/donate"
+                search={{ program: program.id, type: "programme" }}
                 className="inline-flex items-center justify-center gap-2 rounded-sm bg-primary px-6 py-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-foreground"
               >
                 <Heart className="h-4 w-4" aria-hidden="true" />
@@ -110,7 +111,35 @@ function ProgramDetailPage() {
         <div className="shell grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
           <div>
             <h2 className="text-[24px]">About this programme</h2>
-            <p className="mt-4 text-[15px] leading-[1.85] text-muted-foreground">{program.description}</p>
+            <p className="mt-4 whitespace-pre-line text-[15px] leading-[1.85] text-muted-foreground">
+              {program.description}
+            </p>
+
+            {(program.activities || []).length > 0 && (
+              <>
+                <h2 className="mt-10 text-[24px]">What we do</h2>
+                <ul className="mt-4 space-y-3">
+                  {program.activities.map((activity) => (
+                    <li
+                      key={activity}
+                      className="flex gap-3 text-[15px] leading-relaxed text-muted-foreground"
+                    >
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      {activity}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+
+            {program.who_it_helps && (
+              <>
+                <h2 className="mt-10 text-[24px]">Who it helps</h2>
+                <p className="mt-4 whitespace-pre-line text-[15px] leading-[1.85] text-muted-foreground">
+                  {program.who_it_helps}
+                </p>
+              </>
+            )}
           </div>
 
           <div className="rounded-sm border border-border bg-white p-7">

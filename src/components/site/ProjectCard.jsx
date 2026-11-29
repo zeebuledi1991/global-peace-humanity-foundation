@@ -76,9 +76,21 @@ export default function ProjectCard({ project }) {
           {Number(project.goal_amount) > 0 && (
             <p className="mt-3 text-[12px] text-muted-foreground">
               <span className="font-semibold text-foreground">
-                {formatCurrency(project.raised_amount || 0, project.currency || "USD")}
+                {formatCurrency(
+                  Number(project.raised_verified) || project.raised_amount || 0,
+                  project.currency || "USD"
+                )}
               </span>{" "}
               raised of {formatCurrency(project.goal_amount, project.currency || "USD")}
+            </p>
+          )}
+
+          {Number(project.beneficiaries) > 0 && (
+            <p className="mt-1 text-[12px] text-muted-foreground">
+              <span className="font-semibold text-foreground">
+                {Number(project.beneficiaries).toLocaleString("en-US")}
+              </span>{" "}
+              people reached
             </p>
           )}
         </div>

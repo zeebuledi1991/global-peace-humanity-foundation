@@ -63,6 +63,13 @@ export default function AdminProjectsPage() {
       options: programs.map((program) => ({ value: program.slug, label: program.title })),
     },
     { name: "goal_amount", label: "Target donation amount", type: "number", default: 0 },
+    {
+      name: "raised_verified",
+      label: "Raised amount (verified)",
+      type: "number",
+      hint: "Leave blank until the figure is verified — donations are totalled automatically.",
+    },
+    { name: "beneficiaries", label: "People reached (verified)", type: "number", hint: "Leave blank until verified." },
     { name: "currency", label: "Currency", type: "select", options: CURRENCY_OPTIONS, default: "USD" },
     { name: "start_date", label: "Start date (YYYY-MM-DD)", type: "text" },
     { name: "end_date", label: "Expected completion date (YYYY-MM-DD)", type: "text" },

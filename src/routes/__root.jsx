@@ -34,12 +34,12 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: appCss },
       {
         rel: "icon",
-        type: "image/jpeg",
-        href: "https://base44.app/api/apps/6b05c6dfcc821afc5baa03e2/files/mp/public/6b05c6dfcc821afc5baa03e2/2d19c969d5a453e104d4b00433b133bf_GPHF-Logo.jpeg",
+        type: "image/png",
+        href: "https://media.base44.com/images/public/6b05c6dfcc821afc5baa03e2/9fa438210e5d82d170b31b015b00a831_logo.png",
       },
       {
         rel: "apple-touch-icon",
-        href: "https://base44.app/api/apps/6b05c6dfcc821afc5baa03e2/files/mp/public/6b05c6dfcc821afc5baa03e2/2d19c969d5a453e104d4b00433b133bf_GPHF-Logo.jpeg",
+        href: "https://media.base44.com/images/public/6b05c6dfcc821afc5baa03e2/9fa438210e5d82d170b31b015b00a831_logo.png",
       },
     ],
     scripts: [

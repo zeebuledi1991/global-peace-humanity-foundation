@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Globe2, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import Logo from "@/components/site/Logo";
+import SocialLinks from "@/components/site/SocialLinks";
 
 const COLUMNS = [
   {
@@ -47,13 +48,6 @@ const COLUMNS = [
   },
 ];
 
-const SOCIALS = [
-  { key: "social_facebook", label: "Facebook" },
-  { key: "social_instagram", label: "Instagram" },
-  { key: "social_linkedin", label: "LinkedIn" },
-  { key: "social_youtube", label: "YouTube" },
-];
-
 export default function SiteFooter({ settings = {} }) {
   const email = settings.email || "support@gphf.pk";
   const phone = settings.phone || "+92 320 7571296";
@@ -61,7 +55,6 @@ export default function SiteFooter({ settings = {} }) {
     settings.address ||
     "Village Sobdar Jatoi, Taluka Nasirabad, District Kamber Shahdadkot, Sindh, Pakistan";
   const website = settings.website_url || "gphf.pk";
-  const socials = SOCIALS.filter((item) => settings[item.key]);
 
   return (
     <footer className="border-t border-border bg-white">
@@ -69,7 +62,10 @@ export default function SiteFooter({ settings = {} }) {
         <div className="grid gap-12 lg:grid-cols-[1.4fr_2.6fr]">
           <div>
             <Logo className="h-16" />
-            <p className="mt-5 max-w-xs text-[15px] leading-relaxed text-muted-foreground">
+            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+              GPHF Pakistan
+            </p>
+            <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-muted-foreground">
               Together for Peace. Together for Humanity. A Pakistan-registered foundation serving
               communities in Pakistan and worldwide.
             </p>
@@ -117,21 +113,7 @@ export default function SiteFooter({ settings = {} }) {
               Registered in Pakistan
             </p>
 
-            {socials.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
-                {socials.map((social) => (
-                  <a
-                    key={social.key}
-                    href={settings[social.key]}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-primary"
-                  >
-                    {social.label}
-                  </a>
-                ))}
-              </div>
-            )}
+            <SocialLinks settings={settings} className="mt-5" />
           </div>
 
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">

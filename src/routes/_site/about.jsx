@@ -5,6 +5,7 @@ import SectionHeading from "@/components/site/SectionHeading";
 import Reveal from "@/components/site/Reveal";
 import CTABand from "@/components/site/CTABand";
 import PersonCard from "@/components/site/PersonCard";
+import RegistrationFacts from "@/components/site/RegistrationFacts";
 import { getBoardMembers, getSiteSettings } from "@/lib/content-fns";
 
 const ABOUT_IMAGE =
@@ -202,20 +203,12 @@ function AboutPage() {
         <div className="shell grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
           <SectionHeading eyebrow="Registration" title="Registered in Pakistan." />
           <div>
-            <dl className="grid gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-3">
-              {[
-                ["Registration number", settings.registration_number || "[TO BE FILLED BY ADMIN]"],
-                ["Registered under", settings.registration_act || "[TO BE FILLED BY ADMIN]"],
-                ["Founded", settings.founding_year || "[TO BE FILLED BY ADMIN]"],
-              ].map(([label, value]) => (
-                <div key={label} className="bg-white p-5">
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                    {label}
-                  </dt>
-                  <dd className="mt-2 text-[14px] leading-snug text-foreground">{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
+              GPHF Pakistan
+            </p>
+            <div className="mt-4">
+              <RegistrationFacts settings={settings} />
+            </div>
             <p className="mt-5 text-[14px] leading-relaxed text-muted-foreground">
               {settings.registration_note ||
                 "Registration certificates are published in the transparency section once approved."}

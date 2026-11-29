@@ -23,7 +23,7 @@ export default function AdminTeamPage() {
       name: "photo_url",
       label: "Photo",
       type: "image",
-      hint: "Upload a portrait photo. Leave empty to show the member's initials.",
+      hint: "Upload a portrait photo. Leave empty to show the grey silhouette placeholder.",
     },
     {
       name: "placeholder_gender",

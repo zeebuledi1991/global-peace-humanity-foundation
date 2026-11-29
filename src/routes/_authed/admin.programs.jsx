@@ -32,6 +32,8 @@ export default function AdminProgramsPage() {
     { name: "slug", label: "URL slug", type: "text", hint: "Leave blank to generate from the title." },
     { name: "summary", label: "Short summary", type: "textarea" },
     { name: "description", label: "Full description", type: "textarea" },
+    { name: "activities", label: "What we do — activities (one per line)", type: "lines" },
+    { name: "who_it_helps", label: "Who it helps", type: "textarea" },
     { name: "objectives", label: "Objectives (one per line)", type: "lines" },
     { name: "image_url", label: "Image URL", type: "text" },
     { name: "image_alt", label: "Image description (alt text)", type: "text" },

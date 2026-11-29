@@ -68,7 +68,7 @@ function FaqPage() {
                     <AccordionTrigger className="py-5 text-left text-[16px] font-medium text-foreground hover:no-underline">
                       {item.q}
                     </AccordionTrigger>
-                    <AccordionContent className="pb-5 text-[14px] leading-[1.8] text-muted-foreground">
+                    <AccordionContent className="pb-6 text-[15px] leading-[1.9] text-foreground/80">
                       {item.a}
                     </AccordionContent>
                   </AccordionItem>

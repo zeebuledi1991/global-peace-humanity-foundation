@@ -76,6 +76,14 @@
       "type": "number",
       "title": "Fundraising goal"
     },
+    "raised_verified": {
+      "type": "number",
+      "title": "Raised amount (verified)"
+    },
+    "beneficiaries": {
+      "type": "number",
+      "title": "People reached (verified)"
+    },
     "currency": {
       "type": "string",
       "title": "Currency"

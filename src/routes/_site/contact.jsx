@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import PageHero from "@/components/site/PageHero";
 import ContactForm from "@/components/forms/ContactForm";
+import SocialLinks from "@/components/site/SocialLinks";
 import { getSiteSettings } from "@/lib/content-fns";
 
 export const Route = createFileRoute("/_site/contact")({
@@ -24,12 +25,9 @@ function ContactPage() {
   const email = settings.email || "support@gphf.pk";
   const phone = settings.phone || "+92 320 7571296";
   const mapQuery = encodeURIComponent(settings.address || settings.map_query || "Pakistan");
-  const socials = [
-    { key: "social_facebook", label: "Facebook" },
-    { key: "social_instagram", label: "Instagram" },
-    { key: "social_linkedin", label: "LinkedIn" },
-    { key: "social_youtube", label: "YouTube" },
-  ];
+  const hasSocial = ["social_facebook", "social_instagram", "social_linkedin", "social_youtube"].some(
+    (key) => settings[key]
+  );
 
   return (
     <>
@@ -116,32 +114,12 @@ function ContactPage() {
               </div>
             </div>
 
-            <div className="mt-8">
-              <p className="text-[12px] uppercase tracking-[0.16em] text-muted-foreground">Follow us</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {socials.map((social) =>
-                  settings[social.key] ? (
-                    <a
-                      key={social.key}
-                      href={settings[social.key]}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-sm border border-border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground transition-colors hover:border-primary hover:text-primary"
-                    >
-                      {social.label}
-                    </a>
-                  ) : (
-                    <span
-                      key={social.key}
-                      className="rounded-sm border border-dashed border-border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
-                      title="The administrator will add this link from the dashboard."
-                    >
-                      {social.label}
-                    </span>
-                  )
-                )}
+            {hasSocial && (
+              <div className="mt-8">
+                <p className="text-[12px] uppercase tracking-[0.16em] text-muted-foreground">Follow us</p>
+                <SocialLinks settings={settings} className="mt-3" />
               </div>
-            </div>
+            )}
 
             <p className="mt-6 text-[12px] leading-relaxed text-muted-foreground">
               For safeguarding concerns, email {email} with the subject "Safeguarding concern". If

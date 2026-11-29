@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, CalendarDays, Check, Heart, MapPin } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import CTABand from "@/components/site/CTABand";
+import ProjectFacts from "@/components/site/ProjectFacts";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { getProjectById } from "@/lib/content-fns";
 
@@ -180,6 +181,8 @@ function ProjectDetailPage() {
                   </p>
                 )}
               </div>
+
+              <ProjectFacts project={project} />
 
               <Link
                 to="/donate"

@@ -1,23 +1,10 @@
-import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import BoardMemberCard from "@/components/site/BoardMemberCard";
 
-const PER_VIEW = 3;
-
+// Every published director is shown at once, so the section never leaves an
+// empty column beside a single card.
 export default function BoardSection({ members }) {
-  const pages = Math.max(1, Math.ceil(members.length / PER_VIEW));
-  const [page, setPage] = useState(0);
-
-  useEffect(() => {
-    if (pages < 2) return;
-    const timer = setInterval(() => setPage((prev) => (prev + 1) % pages), 6000);
-    return () => clearInterval(timer);
-  }, [pages]);
-
-  const start = page * PER_VIEW;
-  const visible = members.slice(start, start + PER_VIEW);
-
   return (
     <section className="bg-[#FBF7EF] py-16 sm:py-20">
       <div className="shell">
@@ -28,11 +15,9 @@ export default function BoardSection({ members }) {
           </h2>
         </div>
 
-        <div className="mt-12 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((person, offset) => (
-            <div key={person.id} className={offset % 2 === 1 ? "lg:mt-12" : ""}>
-              <BoardMemberCard person={person} index={start + offset} />
-            </div>
+        <div className="mt-12 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-4">
+          {members.map((person, index) => (
+            <BoardMemberCard key={person.id} person={person} index={index} />
           ))}
         </div>
 

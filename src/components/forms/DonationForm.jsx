@@ -28,6 +28,7 @@ export default function DonationForm({
   initialFrequency,
   initialProject,
   initialType,
+  initialProgram,
 }) {
   const navigate = useNavigate();
   const gateways = methods.gateways || [];
@@ -41,8 +42,8 @@ export default function DonationForm({
   const [donationType, setDonationType] = useState(
     DONATION_TYPES.some((entry) => entry.value === initialType) ? initialType : "general"
   );
-  const [programId, setProgramId] = useState("");
-  const [method, setMethod] = useState(gateways[0]?.id || (banks.length ? "bank_transfer" : ""));
+  const [programId, setProgramId] = useState(initialProgram || "");
+  const [method, setMethod] = useState(gateways[0]?.id || (banks[0] ? `bank:${banks[0].id}` : ""));
   const [bank, setBank] = useState({
     bank_account_id: banks[0]?.id || "",
     transfer_reference: "",
@@ -65,7 +66,7 @@ export default function DonationForm({
   const [errors, setErrors] = useState({});
 
   const gateway = gateways.find((entry) => entry.id === method) || null;
-  const isBank = method === "bank_transfer";
+  const isBank = method.startsWith("bank:");
   const currencyOptions = gateway
     ? CURRENCIES.filter((option) => gateway.currencies.includes(option.code))
     : CURRENCIES;
@@ -76,6 +77,10 @@ export default function DonationForm({
   const chooseMethod = (next) => {
     setMethod(next);
     setErrors({});
+    if (next.startsWith("bank:")) {
+      setBank((prev) => ({ ...prev, bank_account_id: next.slice(5) }));
+      return;
+    }
     const nextGateway = gateways.find((entry) => entry.id === next);
     if (nextGateway) {
       if (!nextGateway.currencies.includes(currency)) setCurrency(nextGateway.currencies[0] || currency);

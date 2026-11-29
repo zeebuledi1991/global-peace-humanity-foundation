@@ -18,6 +18,17 @@
       "type": "string",
       "title": "Description"
     },
+    "activities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "What we do (activities)"
+    },
+    "who_it_helps": {
+      "type": "string",
+      "title": "Who it helps"
+    },
     "objectives": {
       "type": "array",
       "items": {

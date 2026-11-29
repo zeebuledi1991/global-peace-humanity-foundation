@@ -28,11 +28,13 @@ function SafeguardingPage() {
       <h2 className="text-[21px] leading-snug">Policy record</h2>
       <dl className="mt-4 grid gap-4 text-[14px] sm:grid-cols-2">
         {[
-          ["Policy version", settings.safeguarding_policy_version || "[VERSION — TO BE FILLED BY ADMIN]"],
-          ["Policy date", settings.safeguarding_policy_date || "[DATE — TO BE FILLED BY ADMIN]"],
-          ["Safeguarding Officer", settings.safeguarding_officer || "[NAME — TO BE FILLED BY ADMIN]"],
+          ["Policy version", settings.safeguarding_policy_version],
+          ["Policy date", settings.safeguarding_policy_date],
+          ["Safeguarding Officer", settings.safeguarding_officer],
           ["Reporting phone", phone],
-        ].map(([label, value]) => (
+        ]
+          .filter(([, value]) => value)
+          .map(([label, value]) => (
           <div key={label}>
             <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               {label}
