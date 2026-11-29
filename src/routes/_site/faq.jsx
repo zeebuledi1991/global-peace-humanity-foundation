@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import PageHero from "@/components/site/PageHero";
 import { FAQ_SECTIONS } from "@/content/faq";
+import { getFaqEntries } from "@/lib/content-fns";
 import {
   Accordion,
   AccordionContent,
@@ -9,6 +10,7 @@ import {
 } from "@/components/ui/accordion";
 
 export const Route = createFileRoute("/_site/faq")({
+  loader: () => getFaqEntries(),
   head: () => ({
     meta: [
       { title: "Frequently Asked Questions — Global Peace & Humanity Foundation" },
@@ -22,7 +24,25 @@ export const Route = createFileRoute("/_site/faq")({
   component: FaqPage,
 });
 
+// Questions are grouped under their section heading, in the order the administrator set.
+function groupEntries(entries) {
+  const groups = [];
+  entries.forEach((entry) => {
+    const title = entry.category || "General";
+    let group = groups.find((item) => item.title === title);
+    if (!group) {
+      group = { title, items: [] };
+      groups.push(group);
+    }
+    group.items.push({ q: entry.question, a: entry.answer });
+  });
+  return groups;
+}
+
 function FaqPage() {
+  const entries = Route.useLoaderData() || [];
+  const sections = entries.length > 0 ? groupEntries(entries) : FAQ_SECTIONS;
+
   return (
     <>
       <PageHero
@@ -33,7 +53,7 @@ function FaqPage() {
 
       <section className="bg-background py-16 sm:py-20">
         <div className="shell max-w-3xl">
-          {FAQ_SECTIONS.map((section) => (
+          {sections.map((section) => (
             <div key={section.title} className="mb-12 last:mb-0">
               <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">
                 {section.title}
@@ -41,7 +61,7 @@ function FaqPage() {
               <Accordion type="single" collapsible className="mt-4">
                 {section.items.map((item, index) => (
                   <AccordionItem
-                    key={item.q}
+                    key={`${section.title}-${item.q}`}
                     value={`${section.title}-${index}`}
                     className="border-b border-border"
                   >

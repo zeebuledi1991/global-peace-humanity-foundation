@@ -1,0 +1,48 @@
+{
+  "name": "FaqEntry",
+  "type": "object",
+  "properties": {
+    "question": {
+      "type": "string",
+      "title": "Question"
+    },
+    "answer": {
+      "type": "string",
+      "title": "Answer"
+    },
+    "category": {
+      "type": "string",
+      "title": "Section heading"
+    },
+    "display_order": {
+      "type": "number",
+      "title": "Display order"
+    },
+    "is_published": {
+      "type": "boolean",
+      "title": "Published on the website"
+    }
+  },
+  "required": [
+    "question",
+    "answer"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

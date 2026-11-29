@@ -133,6 +133,15 @@ export const getBoardMembers = createServerFn({ method: "GET" }).handler(async (
   return list(res);
 });
 
+export const getFaqEntries = createServerFn({ method: "GET" }).handler(async ({ context }) => {
+  const base44 = context.getBase44();
+  const res = await base44.entities.FaqEntry.filter(
+    { is_published: true },
+    { sort: "display_order", limit: 200 }
+  );
+  return list(res);
+});
+
 export const getPublicStats = createServerFn({ method: "GET" }).handler(async ({ context }) => {
   const base44 = context.getBase44();
   const [programs, projects, documents, stories, settingsRes] = await Promise.all([
