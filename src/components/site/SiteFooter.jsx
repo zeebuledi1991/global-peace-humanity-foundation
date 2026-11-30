@@ -53,9 +53,7 @@ const FOOTER_NETWORKS = ["social_facebook", "social_tiktok", "social_youtube", "
 export default function SiteFooter({ settings = {} }) {
   const email = settings.email || "support@gphf.pk";
   const phone = settings.phone || "+92 320 7571296";
-  const address =
-    settings.address ||
-    "Village Sobdar Jatoi, Taluka Nasirabad, District Kamber Shahdadkot, Sindh, Pakistan";
+  const address = settings.address || "Head Office Jatoi House, Larkana, Sindh, Pakistan";
   const website = settings.website_url || "gphf.pk";
 
   return (
